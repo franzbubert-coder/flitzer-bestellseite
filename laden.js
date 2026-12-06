@@ -582,8 +582,75 @@
                                                     : "so schnell wie möglich"));
     if (hinweis) { t.push("Anmerkung: " + hinweis); }
     t.push("");
-    t.push("Zahlung: bei " + (abholung ? "Abholung" : "Lieferung"));
+    t.push("Zahlung: " + zahlungstext());
+    t.push("");
+    t.push("Bon zum Ausdrucken:");
+    t.push(bonLink());
     return t.join("\n");
+  }
+
+  /* Die Bestellung steckt als Daten im Link. Der Laden tippt ihn in der
+     WhatsApp-Nachricht an und bekommt den Bon zum Drucken - ohne Server,
+     ohne Konto, ohne laufende Kosten. */
+  function bonDaten() {
+    var abholung = istAbholung();
+    var zwischen = korb.reduce(function (s, z) { return s + z.einzel * z.menge; }, 0);
+    var zone = K.lieferzonen[zoneIndex];
+    var liefer = abholung ? 0 : (zone ? zone.liefergebuehr : 0);
+    var zeitart = document.getElementById("fZeit").value;
+    var uhr = document.getElementById("fUhrzeit").value;
+    var jetzt = new Date();
+
+    return {
+      art: abholung ? "abholung" : "lieferung",
+      zeitpunkt: jetzt.toLocaleString("de-DE",
+        { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+      wann: (zeitart === "spaeter" && uhr) ? uhr + " Uhr" : "so schnell wie möglich",
+      posten: korb.map(function (z) {
+        var opt = [];
+        if (z.groesse) { opt.push(z.groesse); }
+        if (z.optionen.fleisch) { opt.push(z.optionen.fleisch); }
+        if (z.optionen.beilage) { opt.push(z.optionen.beilage); }
+        if (z.optionen.sauce) { opt.push(z.optionen.sauce); }
+        return { menge: z.menge, nr: z.nr, name: z.name,
+                 optionen: opt, summe: z.einzel * z.menge };
+      }),
+      zwischen: zwischen,
+      liefer: liefer,
+      gesamt: zwischen + liefer,
+      zahlung: zahlungstext(),
+      name: document.getElementById("fName").value.trim(),
+      telefon: document.getElementById("fTel").value.trim(),
+      adresse: abholung ? "" : (document.getElementById("fStrasse").value.trim()
+               + ", " + document.getElementById("fPlz").value.trim()
+               + " " + document.getElementById("fOrt").value.trim()),
+      zone: (abholung || !zone) ? "" : zone.von_km + "-" + zone.bis_km + " km",
+      anmerkung: document.getElementById("fHinweis").value.trim()
+    };
+  }
+
+  function nachBase64(s) {
+    var bytes = new TextEncoder().encode(s);
+    var roh = "";
+    bytes.forEach(function (b) { roh += String.fromCharCode(b); });
+    return btoa(roh).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function bonLink() {
+    var basis = window.location.href.split("?")[0].split("#")[0]
+                  .replace(/index\.html$/, "");
+    return basis + "bon.html?b=" + nachBase64(JSON.stringify(bonDaten()));
+  }
+
+  /* Online-Zahlung ist vorbereitet: Sobald in den Daten eine
+     PayPal-Kennung steht, wird hier umgeschaltet. Ohne Kennung bleibt es
+     bei der Zahlung vor Ort - lieber ehrlich als ein Knopf, der nichts tut. */
+  function zahlungAktiv() {
+    return !!(K.zahlung && K.zahlung.paypal_id);
+  }
+  function zahlungstext() {
+    if (zahlungAktiv()) { return "online bezahlt"; }
+    return "bei " + (istAbholung() ? "Abholung" : "Lieferung");
   }
 
   function kasseVerdrahten() {

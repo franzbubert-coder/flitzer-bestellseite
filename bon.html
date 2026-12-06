@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bestellung – Flitzer Döner &amp; Pizza</title>
+<style>
+  :root {
+    --nacht: #12100e; --kohle: #1d1915; --rand: #3a3128;
+    --sand: #f5f0e8; --sand-mat: #c9bfb0; --flamme: #ff7a18; --glut: #d9361b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: "Segoe UI", -apple-system, Arial, sans-serif;
+    background: var(--nacht); color: var(--sand); font-size: 16px;
+  }
+  .huelle { max-width: 420px; margin: 0 auto; }
+  .werkzeug { display: flex; gap: 8px; margin-bottom: 14px; }
+  .knopf {
+    flex: 1; padding: 14px 16px; border: 0; border-radius: 8px;
+    font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+    background: linear-gradient(180deg, var(--flamme), var(--glut)); color: #fff;
+  }
+  .knopf--zweit {
+    background: transparent; color: var(--sand); border: 2px solid var(--rand);
+  }
+  .hinweis { font-size: 13px; color: var(--sand-mat); margin: 0 0 14px; }
+
+  /* Der Bon selbst: weiß, schmal, einfache Schrift — so wie er aus dem
+     Thermodrucker kommt. */
+  .bon {
+    background: #fff; color: #000; padding: 14px 16px;
+    font-family: "Courier New", monospace; font-size: 13px; line-height: 1.45;
+    border-radius: 4px;
+  }
+  .bon h1 { font-size: 17px; margin: 0 0 2px; text-align: center; }
+  .bon .kopfzeile { text-align: center; font-size: 12px; margin-bottom: 10px; }
+  .bon hr { border: 0; border-top: 1px dashed #000; margin: 9px 0; }
+  .bon .art { display: flex; justify-content: space-between; gap: 10px; }
+  .bon .art b { font-weight: 700; }
+  .bon .opt { padding-left: 14px; font-size: 12px; }
+  .bon .sum { display: flex; justify-content: space-between; }
+  .bon .gesamt { font-size: 16px; font-weight: 700; }
+  .bon .block { margin: 8px 0; }
+  .bon .gross { font-size: 15px; font-weight: 700; }
+  .bon .fuss { text-align: center; font-size: 11px; margin-top: 10px; }
+  .leerbon { text-align: center; color: var(--sand-mat); padding: 40px 10px; }
+
+  @media print {
+    @page { size: 80mm auto; margin: 3mm; }
+    body { background: #fff; padding: 0; }
+    .werkzeug, .hinweis { display: none; }
+    .huelle { max-width: none; }
+    .bon { border-radius: 0; padding: 0; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="huelle">
+  <div class="werkzeug">
+    <button class="knopf" id="drucken">Bon drucken</button>
+    <button class="knopf knopf--zweit" id="zurueck">Zur Karte</button>
+  </div>
+  <p class="hinweis">Tipp: Für einen Bondrucker im Druckdialog die Papierbreite
+  80 mm wählen. Mit jedem anderen Drucker klappt es auch.</p>
+
+  <div class="bon" id="bon">
+    <p class="leerbon">Diese Seite zeigt eine Bestellung als Bon an.<br>
+    Öffne sie über den Link aus der Bestellung.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function ausBase64(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) { s += "="; }
+    var roh = atob(s);
+    var bytes = new Uint8Array(roh.length);
+    for (var i = 0; i < roh.length; i++) { bytes[i] = roh.charCodeAt(i); }
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function euro(n) { return n.toFixed(2).replace(".", ",") + " €"; }
+  function el(tag, klasse, text) {
+    var e = document.createElement(tag);
+    if (klasse) { e.className = klasse; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+
+  var p = new URLSearchParams(window.location.search).get("b");
+  if (!p) { return; }
+
+  var d;
+  try { d = JSON.parse(ausBase64(p)); } catch (e) { return; }
+
+  var bon = document.getElementById("bon");
+  bon.innerHTML = "";
+
+  bon.appendChild(el("h1", null, "Flitzer Döner & Pizza"));
+  bon.appendChild(el("p", "kopfzeile",
+    "Anemonenweg 6 · 38446 Wolfsburg\nTel. 05361 221 6038"));
+  bon.appendChild(document.createElement("hr"));
+
+  var kopf = el("div", "block");
+  kopf.appendChild(el("div", "gross", d.art === "abholung" ? "ABHOLUNG" : "LIEFERUNG"));
+  kopf.appendChild(el("div", null, "Eingegangen: " + (d.zeitpunkt || "")));
+  kopf.appendChild(el("div", null, "Gewünscht: " + (d.wann || "so schnell wie möglich")));
+  bon.appendChild(kopf);
+  bon.appendChild(document.createElement("hr"));
+
+  (d.posten || []).forEach(function (z) {
+    var zeile = el("div", "art");
+    zeile.appendChild(el("span", null, z.menge + "x " + (z.nr ? z.nr + ". " : "") + z.name));
+    zeile.appendChild(el("b", null, euro(z.summe)));
+    bon.appendChild(zeile);
+    if (z.optionen && z.optionen.length) {
+      bon.appendChild(el("div", "opt", z.optionen.join(", ")));
+    }
+  });
+
+  bon.appendChild(document.createElement("hr"));
+  var s1 = el("div", "sum");
+  s1.appendChild(el("span", null, "Zwischensumme"));
+  s1.appendChild(el("span", null, euro(d.zwischen || 0)));
+  bon.appendChild(s1);
+  if (d.art !== "abholung") {
+    var s2 = el("div", "sum");
+    s2.appendChild(el("span", null, "Lieferung"));
+    s2.appendChild(el("span", null, d.liefer ? euro(d.liefer) : "kostenlos"));
+    bon.appendChild(s2);
+  }
+  var s3 = el("div", "sum gesamt");
+  s3.appendChild(el("span", null, "GESAMT"));
+  s3.appendChild(el("span", null, euro(d.gesamt || 0)));
+  bon.appendChild(s3);
+  bon.appendChild(el("div", null, "Zahlung: " + (d.zahlung || "vor Ort")));
+
+  bon.appendChild(document.createElement("hr"));
+  var kunde = el("div", "block");
+  kunde.appendChild(el("div", "gross", d.name || ""));
+  kunde.appendChild(el("div", null, "Tel. " + (d.telefon || "")));
+  if (d.adresse) { kunde.appendChild(el("div", null, d.adresse)); }
+  if (d.zone) { kunde.appendChild(el("div", null, "Zone: " + d.zone)); }
+  if (d.anmerkung) {
+    kunde.appendChild(document.createElement("hr"));
+    kunde.appendChild(el("div", null, "Anmerkung: " + d.anmerkung));
+  }
+  bon.appendChild(kunde);
+
+  bon.appendChild(document.createElement("hr"));
+  bon.appendChild(el("p", "fuss", "Preise inkl. MwSt. · Guten Appetit!"));
+
+  document.title = "Bestellung " + (d.name || "") + " – Flitzer";
+})();
+
+document.getElementById("drucken").addEventListener("click", function () {
+  window.print();
+});
+document.getElementById("zurueck").addEventListener("click", function () {
+  window.location.href = "index.html";
+});
+</script>
+</body>
+</html>

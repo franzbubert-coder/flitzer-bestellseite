@@ -966,5 +966,10 @@ window.KARTE = {
    "bis_uhrzeit": "16:45"
   }
  ],
- "bildhinweis": "Alle Abbildungen sind Beispielbilder. Das gelieferte Gericht kann abweichen."
+ "bildhinweis": "Alle Abbildungen sind Beispielbilder. Das gelieferte Gericht kann abweichen.",
+ "zahlung": {
+  "paypal_id": "",
+  "waehrung": "EUR",
+  "vor_ort_moeglich": true
+ }
 };
