@@ -1,0 +1,437 @@
+/* Flitzer Döner & Pizza — Bestellstrecke
+   Daten kommen aus daten/karte.js (window.KARTE), damit die Seite auch
+   ohne Server läuft. */
+
+(function () {
+  "use strict";
+
+  var K = window.KARTE;
+  if (!K) { return; }
+
+  var korb = [];
+  var zoneIndex = 0;
+  var offenerArtikel = null;
+
+  /* ------------------------------------------------- Hilfsmittel */
+  function euro(n) {
+    return n.toFixed(2).replace(".", ",") + " €";
+  }
+  function el(tag, klasse, text) {
+    var e = document.createElement(tag);
+    if (klasse) { e.className = klasse; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+  function kzText(liste) {
+    if (!liste || !liste.length) { return ""; }
+    return liste.join(", ");
+  }
+  function preisVon(artikel) {
+    if (artikel.preise) { return Math.min.apply(null, artikel.preise); }
+    return artikel.preis;
+  }
+
+  /* ------------------------------------------------- Öffnungsstatus */
+  function statusSetzen() {
+    var knoten = document.getElementById("status");
+    if (!knoten) { return; }
+    var jetzt = new Date();
+    var std = jetzt.getHours() + jetzt.getMinutes() / 60;
+    var offen = std >= 11 && std < 22;
+    var liefert = std >= 12 && std < 21;
+    knoten.setAttribute("data-zustand", offen ? "offen" : "zu");
+    var text = knoten.querySelector(".status__text");
+    if (offen) {
+      text.textContent = liefert ? "Jetzt geöffnet" : "Geöffnet, Lieferung ab 12 Uhr";
+    } else {
+      text.textContent = "Gerade geschlossen";
+    }
+  }
+
+  /* ------------------------------------------------- Telefonlinks */
+  function telefonSetzen() {
+    var nummer = "tel:" + K.betrieb.telefon_link;
+    ["kopfTelefon", "firmaTel", "fussTel"].forEach(function (id) {
+      var a = document.getElementById(id);
+      if (a) { a.setAttribute("href", nummer); }
+    });
+  }
+
+  /* ------------------------------------------------- Karte bauen */
+  function karteBauen() {
+    var ziel = document.getElementById("karteInhalt");
+    var reiter = document.getElementById("reiterInnen");
+    ziel.innerHTML = "";
+    reiter.innerHTML = "";
+
+    K.kategorien.forEach(function (kat, i) {
+      /* Reiter */
+      var rk = el("button", "reiter__knopf", kat.name);
+      rk.type = "button";
+      rk.setAttribute("data-ziel", kat.schluessel);
+      if (i === 0) { rk.setAttribute("aria-current", "true"); }
+      rk.addEventListener("click", function () {
+        var abschnitt = document.getElementById("g-" + kat.schluessel);
+        if (abschnitt) { abschnitt.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+      reiter.appendChild(rk);
+
+      /* Gruppe */
+      var gruppe = el("section", "gruppe");
+      gruppe.id = "g-" + kat.schluessel;
+
+      var kopf = el("div", "gruppe__kopf");
+      kopf.appendChild(el("h2", "gruppe__titel", kat.name));
+      if (kat.hinweis) { kopf.appendChild(el("p", "gruppe__hinweis", kat.hinweis)); }
+      gruppe.appendChild(kopf);
+
+      var gitter = el("div", "gitter");
+      kat.artikel.forEach(function (a) {
+        gitter.appendChild(gerichtBauen(a, kat));
+      });
+      gruppe.appendChild(gitter);
+
+      if (kat.zusatz) {
+        var z = el("p", "gruppe__hinweis");
+        z.textContent = kat.zusatz.map(function (x) {
+          return x.name + " " + euro(x.preis);
+        }).join(" · ");
+        gruppe.appendChild(z);
+      }
+      ziel.appendChild(gruppe);
+    });
+
+    reiterBeobachten();
+  }
+
+  function gerichtBauen(a, kat) {
+    var karte = el("article", "gericht" + (a.empfehlung ? " gericht--tipp" : ""));
+
+    var text = el("div", "gericht__text");
+    var kopf = el("div", "gericht__kopf");
+    if (a.nr) { kopf.appendChild(el("span", "gericht__nr", a.nr + ".")); }
+    kopf.appendChild(el("h3", "gericht__name", a.name));
+    if (a.empfehlung) { kopf.appendChild(el("span", "gericht__tipp", "Empfehlung")); }
+    text.appendChild(kopf);
+
+    if (a.beschreibung) { text.appendChild(el("p", "gericht__besch", a.beschreibung)); }
+    if (a.kz && a.kz.length) {
+      text.appendChild(el("p", "gericht__kz", kzText(a.kz)));
+    }
+    if (a.liter) {
+      var gp = a.preis / a.liter;
+      text.appendChild(el("p", "gericht__kz",
+        a.liter.toFixed(2).replace(".", ",") + " l · " + euro(gp) + " je Liter"));
+    }
+    karte.appendChild(text);
+
+    var rechts = el("div", "gericht__rechts");
+
+    if (a.preise && kat.groessen) {
+      var kasten = el("div", "groessen");
+      kat.groessen.forEach(function (g, gi) {
+        var zeile = el("div", "groesse");
+        zeile.appendChild(el("span", "groesse__mass", g));
+        zeile.appendChild(el("span", "groesse__preis", euro(a.preise[gi])));
+        var plus = el("button", "groesse__dazu", "+");
+        plus.type = "button";
+        plus.setAttribute("aria-label", a.name + " " + g + " hinzufügen");
+        plus.addEventListener("click", function () {
+          starteAuswahl(a, kat, { groesse: g, preis: a.preise[gi] });
+        });
+        zeile.appendChild(plus);
+        kasten.appendChild(zeile);
+      });
+      rechts.appendChild(kasten);
+    } else {
+      rechts.appendChild(el("span", "gericht__preis", euro(a.preis)));
+      var knopf = el("button", "gericht__dazu", "+");
+      knopf.type = "button";
+      knopf.setAttribute("aria-label", a.name + " hinzufügen");
+      knopf.addEventListener("click", function () {
+        starteAuswahl(a, kat, { preis: a.preis });
+      });
+      rechts.appendChild(knopf);
+    }
+
+    karte.appendChild(rechts);
+    return karte;
+  }
+
+  /* ------------------------------------------------- Reiter mitlaufen lassen */
+  function reiterBeobachten() {
+    if (!("IntersectionObserver" in window)) { return; }
+    var knoepfe = document.querySelectorAll(".reiter__knopf");
+    var beob = new IntersectionObserver(function (eintraege) {
+      eintraege.forEach(function (e) {
+        if (!e.isIntersecting) { return; }
+        var schluessel = e.target.id.replace("g-", "");
+        knoepfe.forEach(function (b) {
+          if (b.getAttribute("data-ziel") === schluessel) {
+            b.setAttribute("aria-current", "true");
+            b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+          } else {
+            b.removeAttribute("aria-current");
+          }
+        });
+      });
+    }, { rootMargin: "-130px 0px -70% 0px" });
+    K.kategorien.forEach(function (kat) {
+      var k = document.getElementById("g-" + kat.schluessel);
+      if (k) { beob.observe(k); }
+    });
+  }
+
+  /* ------------------------------------------------- Auswahlfenster */
+  function starteAuswahl(a, kat, vorgabe) {
+    var brauchtWahl = a.fleischwahl || a.saucenwahl || a.beilagenwahl;
+    if (!brauchtWahl) {
+      korbDazu(a, vorgabe, {});
+      return;
+    }
+    offenerArtikel = { artikel: a, kat: kat, vorgabe: vorgabe };
+
+    document.getElementById("wahlTitel").textContent = a.name;
+    var koerper = document.getElementById("wahlKoerper");
+    koerper.innerHTML = "";
+
+    if (vorgabe.groesse) {
+      koerper.appendChild(el("p", "gruppe__hinweis", "Größe: " + vorgabe.groesse));
+    }
+    if (a.fleischwahl) {
+      koerper.appendChild(wahlGruppe("fleisch", "Welches Fleisch?", K.fleisch_zur_auswahl, true));
+    }
+    if (a.beilagenwahl) {
+      koerper.appendChild(wahlGruppe("beilage", "Welche Beilage?", a.beilagenwahl, true));
+    }
+    if (a.saucenwahl) {
+      koerper.appendChild(wahlGruppe("sauce", "Welche Sauce?", K.saucen_zur_auswahl, true));
+    }
+    fensterAuf("wahl");
+  }
+
+  function wahlGruppe(name, titel, werte, pflicht) {
+    var g = el("div", "wahlgruppe");
+    var h = el("h3", null, titel + " ");
+    if (pflicht) {
+      h.appendChild(el("span", "wahlgruppe__pflicht", "· bitte auswählen"));
+    }
+    g.appendChild(h);
+    werte.forEach(function (w, i) {
+      var label = el("label", "wahloption");
+      var input = document.createElement("input");
+      input.type = "radio";
+      input.name = name;
+      input.value = w;
+      if (i === 0) { input.checked = true; }
+      label.appendChild(input);
+      label.appendChild(el("span", null, w));
+      g.appendChild(label);
+    });
+    return g;
+  }
+
+  function wahlUebernehmen() {
+    if (!offenerArtikel) { return; }
+    var optionen = {};
+    ["fleisch", "beilage", "sauce"].forEach(function (n) {
+      var gewaehlt = document.querySelector('input[name="' + n + '"]:checked');
+      if (gewaehlt) { optionen[n] = gewaehlt.value; }
+    });
+    korbDazu(offenerArtikel.artikel, offenerArtikel.vorgabe, optionen);
+    fensterZu("wahl");
+    offenerArtikel = null;
+  }
+
+  /* ------------------------------------------------- Warenkorb */
+  function korbDazu(a, vorgabe, optionen) {
+    var kennung = [a.nr || a.name, vorgabe.groesse || "", optionen.fleisch || "",
+                   optionen.beilage || "", optionen.sauce || ""].join("|");
+    var da = korb.filter(function (z) { return z.kennung === kennung; })[0];
+    if (da) {
+      da.menge += 1;
+    } else {
+      korb.push({
+        kennung: kennung,
+        name: a.name,
+        nr: a.nr || "",
+        groesse: vorgabe.groesse || "",
+        optionen: optionen,
+        einzel: vorgabe.preis,
+        menge: 1
+      });
+    }
+    korbZeichnen();
+  }
+
+  function korbZeichnen() {
+    var anzahl = korb.reduce(function (s, z) { return s + z.menge; }, 0);
+    var zwischen = korb.reduce(function (s, z) { return s + z.einzel * z.menge; }, 0);
+    var zone = K.lieferzonen[zoneIndex];
+    var liefer = zone ? zone.liefergebuehr : 0;
+
+    document.getElementById("korbleiste").hidden = anzahl === 0;
+    document.getElementById("korbAnzahl").textContent = anzahl;
+    document.getElementById("korbSumme").textContent = euro(zwischen);
+
+    var liste = document.getElementById("korbListe");
+    liste.innerHTML = "";
+    if (!korb.length) {
+      liste.appendChild(el("p", "leer", "Dein Warenkorb ist noch leer."));
+    }
+    korb.forEach(function (z, i) {
+      var zeile = el("div", "zeile");
+      var text = el("div", "zeile__text");
+      text.appendChild(el("div", "zeile__name",
+        (z.nr ? z.nr + ". " : "") + z.name + (z.groesse ? " · " + z.groesse : "")));
+      var opt = [];
+      if (z.optionen.fleisch) { opt.push(z.optionen.fleisch); }
+      if (z.optionen.beilage) { opt.push(z.optionen.beilage); }
+      if (z.optionen.sauce) { opt.push(z.optionen.sauce); }
+      if (opt.length) { text.appendChild(el("div", "zeile__opt", opt.join(" · "))); }
+
+      var menge = el("div", "menge");
+      var minus = el("button", null, "−");
+      minus.type = "button";
+      minus.setAttribute("aria-label", "Weniger");
+      minus.addEventListener("click", function () {
+        z.menge -= 1;
+        if (z.menge <= 0) { korb.splice(i, 1); }
+        korbZeichnen();
+      });
+      var plus = el("button", null, "+");
+      plus.type = "button";
+      plus.setAttribute("aria-label", "Mehr");
+      plus.addEventListener("click", function () { z.menge += 1; korbZeichnen(); });
+      menge.appendChild(minus);
+      menge.appendChild(el("span", null, String(z.menge)));
+      menge.appendChild(plus);
+      text.appendChild(menge);
+      zeile.appendChild(text);
+
+      var rechts = el("div", "zeile__rechts");
+      rechts.appendChild(el("div", "zeile__preis", euro(z.einzel * z.menge)));
+      zeile.appendChild(rechts);
+      liste.appendChild(zeile);
+    });
+
+    document.getElementById("sumZwischen").textContent = euro(zwischen);
+    document.getElementById("sumLiefer").textContent =
+      liefer === 0 ? "kostenlos" : euro(liefer);
+    document.getElementById("sumGesamt").textContent = euro(zwischen + liefer);
+
+    var hinweis = document.getElementById("korbHinweis");
+    var kasse = document.getElementById("zurKasse");
+    if (zone && zwischen < zone.mindestbestellwert) {
+      var fehlt = zone.mindestbestellwert - zwischen;
+      hinweis.className = "hinweis hinweis--warn";
+      hinweis.textContent = "Für diese Entfernung liegt der Mindestbestellwert bei "
+        + euro(zone.mindestbestellwert) + ". Es fehlen noch " + euro(fehlt) + ".";
+      kasse.disabled = true;
+      kasse.style.opacity = "0.5";
+    } else {
+      hinweis.className = "hinweis";
+      hinweis.textContent = korb.length ? "Lieferzeit etwa 45 Minuten." : "";
+      kasse.disabled = korb.length === 0;
+      kasse.style.opacity = korb.length ? "1" : "0.5";
+    }
+  }
+
+  /* ------------------------------------------------- Zonen */
+  function zonenBauen() {
+    var tabelle = document.getElementById("zonenTabelle");
+    var wahl = document.getElementById("zonenWahl");
+    tabelle.innerHTML = "";
+    wahl.innerHTML = "";
+
+    K.lieferzonen.forEach(function (z, i) {
+      var tr = document.createElement("tr");
+      var td1 = document.createElement("td");
+      td1.textContent = z.von_km + " – " + z.bis_km + " km";
+      var td2 = document.createElement("td");
+      td2.textContent = euro(z.mindestbestellwert);
+      var td3 = document.createElement("td");
+      if (z.liefergebuehr === 0) {
+        td3.innerHTML = '<span class="frei">kostenlos</span>';
+      } else {
+        td3.textContent = euro(z.liefergebuehr);
+      }
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      tabelle.appendChild(tr);
+
+      var opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = z.von_km + " – " + z.bis_km + " km · ab " + euro(z.mindestbestellwert)
+        + " · " + (z.liefergebuehr === 0 ? "kostenlos" : euro(z.liefergebuehr));
+      wahl.appendChild(opt);
+    });
+
+    wahl.addEventListener("change", function () {
+      zoneIndex = parseInt(wahl.value, 10) || 0;
+      korbZeichnen();
+    });
+  }
+
+  /* ------------------------------------------------- Kennzeichnung */
+  function kennzBauen() {
+    var a = document.getElementById("listeAllergene");
+    var z = document.getElementById("listeZusatz");
+    Object.keys(K.kennzeichnung.allergene).forEach(function (nr) {
+      var li = el("li");
+      li.appendChild(el("b", null, nr + " "));
+      li.appendChild(document.createTextNode(K.kennzeichnung.allergene[nr]));
+      a.appendChild(li);
+    });
+    Object.keys(K.kennzeichnung.zusatzstoffe).forEach(function (nr) {
+      var li = el("li");
+      li.appendChild(el("b", null, nr + " "));
+      li.appendChild(document.createTextNode(K.kennzeichnung.zusatzstoffe[nr]));
+      z.appendChild(li);
+    });
+  }
+
+  /* ------------------------------------------------- Fenster */
+  function fensterAuf(id) {
+    document.getElementById(id).hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function fensterZu(id) {
+    document.getElementById(id).hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  /* ------------------------------------------------- Start */
+  function start() {
+    statusSetzen();
+    window.setInterval(statusSetzen, 60000);
+    telefonSetzen();
+    karteBauen();
+    zonenBauen();
+    kennzBauen();
+    korbZeichnen();
+
+    document.getElementById("korbOeffnen").addEventListener("click", function () {
+      fensterAuf("schub");
+    });
+    document.getElementById("schubZu").addEventListener("click", function () { fensterZu("schub"); });
+    document.getElementById("schubHinter").addEventListener("click", function () { fensterZu("schub"); });
+    document.getElementById("wahlZu").addEventListener("click", function () { fensterZu("wahl"); });
+    document.getElementById("wahlHinter").addEventListener("click", function () { fensterZu("wahl"); });
+    document.getElementById("wahlDazu").addEventListener("click", wahlUebernehmen);
+
+    document.getElementById("zurKasse").addEventListener("click", function () {
+      window.alert("Hier geht es im nächsten Schritt zur Adresseingabe und zur Bezahlung.\n\n"
+        + "Dieser Teil wird gerade fertiggestellt.");
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { fensterZu("schub"); fensterZu("wahl"); }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();

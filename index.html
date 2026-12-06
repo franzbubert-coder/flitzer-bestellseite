@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Flitzer Döner &amp; Pizza – Wolfsburg | Online bestellen</title>
+<meta name="description" content="Döner, Pizza, Burger und mehr in Wolfsburg. Frisch gebackenes Fladenbrot zu jedem Döner. Online bestellen und liefern lassen oder abholen.">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<header class="kopf" id="kopf">
+  <div class="kopf__innen">
+    <a href="#oben" class="kopf__marke">
+      <img src="bilder/flitzer-logo-feuer.jpg" alt="Flitzer Döner und Pizza" class="kopf__logo">
+    </a>
+    <div class="kopf__rechts">
+      <span class="status" id="status" data-zustand="pruefe">
+        <span class="status__punkt"></span><span class="status__text">…</span>
+      </span>
+      <a class="kopf__tel" id="kopfTelefon" href="#">Anrufen</a>
+    </div>
+  </div>
+</header>
+
+<main id="oben">
+
+  <section class="held">
+    <div class="held__bild">
+      <img src="bilder/flitzer-logo-feuer.jpg" alt="">
+    </div>
+    <div class="held__inhalt">
+      <p class="held__ober">Wolfsburg · Anemonenweg 6</p>
+      <h1 class="held__titel">Döner wie er sein soll.<br>Frisch. Heiß. Sofort.</h1>
+      <p class="held__text">Frisch gebackenes Fladenbrot zu jedem Döner. Dazu Pizza aus dem Ofen, Smash Burger und Schnitzel. Bestell direkt bei uns – ohne Umweg, ohne Aufpreis.</p>
+      <div class="held__knoepfe">
+        <a href="#karte" class="knopf knopf--haupt">Jetzt bestellen</a>
+        <a href="#liefern" class="knopf knopf--zweit">Liefergebiet</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="Das Wichtigste auf einen Blick">
+    <div class="band__innen">
+      <div class="band__punkt">
+        <strong>Täglich 11–22 Uhr</strong>
+        <span>Lieferung 12–21 Uhr</span>
+      </div>
+      <div class="band__punkt">
+        <strong>Ab 10 € liefern wir</strong>
+        <span>In der Nähe sogar kostenlos</span>
+      </div>
+      <div class="band__punkt">
+        <strong>Frisches Fladenbrot</strong>
+        <span>Zu jedem Döner, jeden Tag</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="reiter" id="reiter" aria-label="Kategorien">
+    <div class="reiter__innen" id="reiterInnen"></div>
+  </nav>
+
+  <section class="karte" id="karte">
+    <div class="karte__innen" id="karteInhalt">
+      <p class="laden">Die Karte wird geladen …</p>
+    </div>
+  </section>
+
+  <section class="firma" id="firma">
+    <div class="firma__innen">
+      <h2>Für Firmen, Krankenhäuser und das VW-Werk</h2>
+      <p>Ihr bestellt regelmäßig fürs ganze Team? Dann liefern wir ohne Liefergebühr und geben ab 25 € zehn Prozent auf die gesamte Bestellung.</p>
+      <a class="knopf knopf--haupt" id="firmaTel" href="#">Bestellung absprechen</a>
+    </div>
+  </section>
+
+  <section class="liefern" id="liefern">
+    <div class="liefern__innen">
+      <h2>Wohin wir liefern</h2>
+      <p class="liefern__vor">Was die Lieferung kostet, hängt davon ab, wie weit du von uns weg wohnst.</p>
+      <table class="liefern__tabelle">
+        <thead>
+          <tr><th>Entfernung</th><th>Ab welchem Betrag</th><th>Lieferung</th></tr>
+        </thead>
+        <tbody id="zonenTabelle"></tbody>
+      </table>
+      <p class="liefern__nach">Lieferzeiten täglich von 12 bis 21 Uhr. Abholen kannst du bei uns jeden Tag von 11 bis 22 Uhr.</p>
+    </div>
+  </section>
+
+  <section class="kennz" id="kennz">
+    <div class="kennz__innen">
+      <h2>Allergene und Zusatzstoffe</h2>
+      <p>Die kleinen Zahlen an den Gerichten bedeuten:</p>
+      <div class="kennz__listen">
+        <div><h3>Allergene</h3><ul id="listeAllergene"></ul></div>
+        <div><h3>Zusatzstoffe</h3><ul id="listeZusatz"></ul></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="fuss">
+  <div class="fuss__innen">
+    <div class="fuss__block">
+      <h3>Flitzer Döner &amp; Pizza</h3>
+      <p>Anemonenweg 6<br>38446 Wolfsburg</p>
+      <p><a id="fussTel" href="#">05361 221 6038</a></p>
+    </div>
+    <div class="fuss__block">
+      <h3>Öffnungszeiten</h3>
+      <p>Laden: täglich 11:00 – 22:00 Uhr<br>Lieferung: täglich 12:00 – 21:00 Uhr</p>
+    </div>
+    <div class="fuss__block">
+      <h3>Rechtliches</h3>
+      <ul class="fuss__links">
+        <li><a href="rechtstexte/impressum.html">Impressum</a></li>
+        <li><a href="rechtstexte/agb.html">AGB</a></li>
+        <li><a href="rechtstexte/datenschutz.html">Datenschutz</a></li>
+        <li><a href="rechtstexte/widerruf.html">Widerrufsbelehrung</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="fuss__zeile">Alle Preise in Euro, inklusive gesetzlicher Mehrwertsteuer. Liefergebühr je nach Entfernung, siehe oben.</p>
+</footer>
+
+<!-- Warenkorb-Leiste unten -->
+<div class="korbleiste" id="korbleiste" hidden>
+  <button class="korbleiste__knopf" id="korbOeffnen">
+    <span class="korbleiste__anzahl" id="korbAnzahl">0</span>
+    <span>Warenkorb ansehen</span>
+    <span class="korbleiste__summe" id="korbSumme">0,00 €</span>
+  </button>
+</div>
+
+<!-- Warenkorb -->
+<div class="schub" id="schub" hidden>
+  <div class="schub__hinter" id="schubHinter"></div>
+  <aside class="schub__blatt" role="dialog" aria-label="Warenkorb" aria-modal="true">
+    <div class="schub__kopf">
+      <h2>Deine Bestellung</h2>
+      <button class="schub__zu" id="schubZu" aria-label="Schließen">&times;</button>
+    </div>
+    <div class="schub__koerper" id="korbListe"></div>
+    <div class="schub__fuss">
+      <label class="feld">
+        <span>Wie weit wohnst du von uns weg?</span>
+        <select id="zonenWahl"></select>
+      </label>
+      <dl class="summe">
+        <div><dt>Zwischensumme</dt><dd id="sumZwischen">0,00 €</dd></div>
+        <div><dt>Lieferung</dt><dd id="sumLiefer">0,00 €</dd></div>
+        <div class="summe__gesamt"><dt>Gesamt</dt><dd id="sumGesamt">0,00 €</dd></div>
+      </dl>
+      <p class="hinweis" id="korbHinweis"></p>
+      <button class="knopf knopf--haupt knopf--voll" id="zurKasse">Weiter zur Bestellung</button>
+    </div>
+  </aside>
+</div>
+
+<!-- Auswahlfenster für Optionen -->
+<div class="schub" id="wahl" hidden>
+  <div class="schub__hinter" id="wahlHinter"></div>
+  <aside class="schub__blatt schub__blatt--mitte" role="dialog" aria-label="Auswahl" aria-modal="true">
+    <div class="schub__kopf">
+      <h2 id="wahlTitel">Auswahl</h2>
+      <button class="schub__zu" id="wahlZu" aria-label="Schließen">&times;</button>
+    </div>
+    <div class="schub__koerper" id="wahlKoerper"></div>
+    <div class="schub__fuss">
+      <button class="knopf knopf--haupt knopf--voll" id="wahlDazu">In den Warenkorb</button>
+    </div>
+  </aside>
+</div>
+
+<script src="daten/karte.js"></script>
+<script src="laden.js"></script>
+</body>
+</html>
