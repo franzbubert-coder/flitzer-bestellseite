@@ -529,15 +529,44 @@ a { color: var(--flamme); }
 
 .feld { display: block; margin-bottom: 12px; }
 .feld > span { display: block; font-size: 13px; color: var(--sand-mat); margin-bottom: 5px; }
-.feld select {
+.feld select,
+.feld input,
+.feld textarea {
   width: 100%;
   padding: 11px 12px;
   background: var(--nacht);
   color: var(--sand);
   border: 1px solid var(--rand);
   border-radius: 6px;
-  font-size: 15px;
+  font-size: 16px;   /* unter 16px zoomt iOS beim Antippen hinein */
   font-family: inherit;
+  resize: vertical;
+}
+.feld input:focus,
+.feld textarea:focus,
+.feld select:focus {
+  outline: 2px solid var(--flamme);
+  outline-offset: 1px;
+}
+.feld input[aria-invalid="true"] { border-color: var(--rot); }
+.feldpaar { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+.feldpaar .feld { margin-bottom: 12px; }
+
+.zahlhinweis {
+  background: var(--kohle-2);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  padding: 11px 13px;
+  margin-top: 4px;
+}
+.zahlhinweis strong { display: block; font-size: 15px; margin-bottom: 2px; }
+.zahlhinweis span { font-size: 13px; color: var(--sand-mat); }
+
+.kleinzeile {
+  font-size: 12px;
+  color: var(--sand-mat);
+  text-align: center;
+  margin: 9px 0 0;
 }
 
 .summe { margin: 0 0 12px; font-size: 15px; }

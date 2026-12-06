@@ -161,6 +161,92 @@
   </aside>
 </div>
 
+<!-- Bestellung: Adresse und Abschluss -->
+<div class="schub" id="kasse" hidden>
+  <div class="schub__hinter" id="kasseHinter"></div>
+  <aside class="schub__blatt" role="dialog" aria-label="Bestellung abschließen" aria-modal="true">
+    <div class="schub__kopf">
+      <h2>Fast geschafft</h2>
+      <button class="schub__zu" id="kasseZu" aria-label="Schließen">&times;</button>
+    </div>
+    <div class="schub__koerper">
+      <form id="bestellform" novalidate>
+        <div class="wahlgruppe">
+          <h3>Wie möchtest du es haben?</h3>
+          <label class="wahloption">
+            <input type="radio" name="art" value="lieferung" checked>
+            <span>Liefern lassen</span>
+          </label>
+          <label class="wahloption">
+            <input type="radio" name="art" value="abholung">
+            <span>Selbst abholen</span>
+            <span class="wahloption__preis">keine Liefergebühr</span>
+          </label>
+        </div>
+
+        <label class="feld">
+          <span>Dein Name *</span>
+          <input type="text" id="fName" name="name" autocomplete="name" required>
+        </label>
+
+        <label class="feld">
+          <span>Telefonnummer * — falls wir dich erreichen müssen</span>
+          <input type="tel" id="fTel" name="tel" autocomplete="tel" required>
+        </label>
+
+        <div id="adressfelder">
+          <label class="feld">
+            <span>Straße und Hausnummer *</span>
+            <input type="text" id="fStrasse" name="strasse" autocomplete="street-address">
+          </label>
+          <div class="feldpaar">
+            <label class="feld">
+              <span>PLZ *</span>
+              <input type="text" id="fPlz" name="plz" inputmode="numeric" autocomplete="postal-code">
+            </label>
+            <label class="feld">
+              <span>Ort *</span>
+              <input type="text" id="fOrt" name="ort" value="Wolfsburg" autocomplete="address-level2">
+            </label>
+          </div>
+        </div>
+
+        <label class="feld">
+          <span>Wann?</span>
+          <select id="fZeit">
+            <option value="sofort">So schnell wie möglich</option>
+            <option value="spaeter">Zu einer bestimmten Uhrzeit</option>
+          </select>
+        </label>
+        <label class="feld" id="uhrzeitFeld" hidden>
+          <span>Uhrzeit</span>
+          <input type="time" id="fUhrzeit">
+        </label>
+
+        <label class="feld">
+          <span>Anmerkung (zum Beispiel Klingel, Etage, ohne Zwiebeln)</span>
+          <textarea id="fHinweis" rows="2"></textarea>
+        </label>
+
+        <div class="zahlhinweis">
+          <strong>Bezahlt wird bei Lieferung oder Abholung.</strong>
+          <span>Bar oder mit Karte vor Ort. Die Zahlung direkt auf der Seite richten wir gerade ein.</span>
+        </div>
+      </form>
+    </div>
+    <div class="schub__fuss">
+      <dl class="summe">
+        <div><dt>Zwischensumme</dt><dd id="kZwischen">0,00 €</dd></div>
+        <div><dt id="kLieferLabel">Lieferung</dt><dd id="kLiefer">0,00 €</dd></div>
+        <div class="summe__gesamt"><dt>Gesamt</dt><dd id="kGesamt">0,00 €</dd></div>
+      </dl>
+      <p class="hinweis" id="kasseHinweis"></p>
+      <button class="knopf knopf--haupt knopf--voll" id="bestellAbsenden">Bestellung abschicken</button>
+      <p class="kleinzeile">Mit dem Abschicken öffnet sich WhatsApp mit deiner fertigen Bestellung. Du musst sie nur noch senden.</p>
+    </div>
+  </aside>
+</div>
+
 <!-- Auswahlfenster für Optionen -->
 <div class="schub" id="wahl" hidden>
   <div class="schub__hinter" id="wahlHinter"></div>

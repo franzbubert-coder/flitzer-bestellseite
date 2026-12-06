@@ -403,6 +403,152 @@
     });
   }
 
+  /* ------------------------------------------------- Bestellung */
+  function istAbholung() {
+    var g = document.querySelector('input[name="art"]:checked');
+    return g && g.value === "abholung";
+  }
+
+  function kasseRechnen() {
+    var zwischen = korb.reduce(function (s, z) { return s + z.einzel * z.menge; }, 0);
+    var abholung = istAbholung();
+    var zone = K.lieferzonen[zoneIndex];
+    var liefer = abholung ? 0 : (zone ? zone.liefergebuehr : 0);
+    var mindest = abholung ? 0 : (zone ? zone.mindestbestellwert : 0);
+
+    document.getElementById("kZwischen").textContent = euro(zwischen);
+    document.getElementById("kLieferLabel").textContent =
+      abholung ? "Abholung" : "Lieferung";
+    document.getElementById("kLiefer").textContent =
+      liefer === 0 ? (abholung ? "—" : "kostenlos") : euro(liefer);
+    document.getElementById("kGesamt").textContent = euro(zwischen + liefer);
+
+    var hinweis = document.getElementById("kasseHinweis");
+    var knopf = document.getElementById("bestellAbsenden");
+    if (!abholung && zwischen < mindest) {
+      hinweis.className = "hinweis hinweis--warn";
+      hinweis.textContent = "Für deine Entfernung liegt der Mindestbestellwert bei "
+        + euro(mindest) + ". Es fehlen noch " + euro(mindest - zwischen)
+        + " — oder du holst selbst ab.";
+      knopf.disabled = true;
+      knopf.style.opacity = "0.5";
+      return false;
+    }
+    hinweis.className = "hinweis";
+    hinweis.textContent = abholung
+      ? "Abholung bei uns am Anemonenweg 6, täglich von 11 bis 22 Uhr."
+      : "Wir liefern täglich von 12 bis 21 Uhr.";
+    knopf.disabled = false;
+    knopf.style.opacity = "1";
+    return true;
+  }
+
+  function adressfelderZeigen() {
+    var ab = istAbholung();
+    document.getElementById("adressfelder").hidden = ab;
+    ["fStrasse", "fPlz", "fOrt"].forEach(function (id) {
+      document.getElementById(id).required = !ab;
+    });
+    kasseRechnen();
+  }
+
+  function pflichtPruefen() {
+    var fehlt = [];
+    var felder = [["fName", "Name"], ["fTel", "Telefonnummer"]];
+    if (!istAbholung()) {
+      felder.push(["fStrasse", "Straße"], ["fPlz", "PLZ"], ["fOrt", "Ort"]);
+    }
+    felder.forEach(function (paar) {
+      var e = document.getElementById(paar[0]);
+      var leer = !e.value.trim();
+      e.setAttribute("aria-invalid", leer ? "true" : "false");
+      if (leer) { fehlt.push(paar[1]); }
+    });
+    return fehlt;
+  }
+
+  function bestelltextBauen() {
+    var abholung = istAbholung();
+    var zwischen = korb.reduce(function (s, z) { return s + z.einzel * z.menge; }, 0);
+    var zone = K.lieferzonen[zoneIndex];
+    var liefer = abholung ? 0 : (zone ? zone.liefergebuehr : 0);
+    var zeitart = document.getElementById("fZeit").value;
+    var uhr = document.getElementById("fUhrzeit").value;
+    var hinweis = document.getElementById("fHinweis").value.trim();
+
+    var t = [];
+    t.push("NEUE BESTELLUNG");
+    t.push(abholung ? "Abholung" : "Lieferung");
+    t.push("");
+    korb.forEach(function (z) {
+      var opt = [];
+      if (z.groesse) { opt.push(z.groesse); }
+      if (z.optionen.fleisch) { opt.push(z.optionen.fleisch); }
+      if (z.optionen.beilage) { opt.push(z.optionen.beilage); }
+      if (z.optionen.sauce) { opt.push(z.optionen.sauce); }
+      t.push(z.menge + "x " + (z.nr ? z.nr + ". " : "") + z.name
+             + (opt.length ? " (" + opt.join(", ") + ")" : "")
+             + "  " + euro(z.einzel * z.menge));
+    });
+    t.push("");
+    t.push("Zwischensumme: " + euro(zwischen));
+    if (!abholung) {
+      t.push("Lieferung: " + (liefer === 0 ? "kostenlos" : euro(liefer)));
+    }
+    t.push("GESAMT: " + euro(zwischen + liefer));
+    t.push("");
+    t.push("Name: " + document.getElementById("fName").value.trim());
+    t.push("Telefon: " + document.getElementById("fTel").value.trim());
+    if (!abholung) {
+      t.push("Adresse: " + document.getElementById("fStrasse").value.trim()
+             + ", " + document.getElementById("fPlz").value.trim()
+             + " " + document.getElementById("fOrt").value.trim());
+      if (zone) { t.push("Entfernung laut Auswahl: " + zone.von_km + "-" + zone.bis_km + " km"); }
+    }
+    t.push("Wann: " + (zeitart === "spaeter" && uhr ? "um " + uhr + " Uhr"
+                                                    : "so schnell wie möglich"));
+    if (hinweis) { t.push("Anmerkung: " + hinweis); }
+    t.push("");
+    t.push("Zahlung: bei " + (abholung ? "Abholung" : "Lieferung"));
+    return t.join("\n");
+  }
+
+  function kasseVerdrahten() {
+    document.getElementById("zurKasse").addEventListener("click", function () {
+      if (!korb.length) { return; }
+      fensterZu("schub");
+      adressfelderZeigen();
+      fensterAuf("kasse");
+    });
+    document.getElementById("kasseZu").addEventListener("click", function () { fensterZu("kasse"); });
+    document.getElementById("kasseHinter").addEventListener("click", function () { fensterZu("kasse"); });
+
+    Array.prototype.forEach.call(
+      document.querySelectorAll('input[name="art"]'),
+      function (r) { r.addEventListener("change", adressfelderZeigen); });
+
+    document.getElementById("fZeit").addEventListener("change", function () {
+      document.getElementById("uhrzeitFeld").hidden = this.value !== "spaeter";
+    });
+
+    document.getElementById("bestellAbsenden").addEventListener("click", function () {
+      var fehlt = pflichtPruefen();
+      var hinweis = document.getElementById("kasseHinweis");
+      if (fehlt.length) {
+        hinweis.className = "hinweis hinweis--warn";
+        hinweis.textContent = "Bitte noch ausfüllen: " + fehlt.join(", ") + ".";
+        var erstes = document.querySelector('[aria-invalid="true"]');
+        if (erstes) { erstes.focus(); }
+        return;
+      }
+      if (!kasseRechnen()) { return; }
+      var text = bestelltextBauen();
+      var ziel = "https://wa.me/" + K.betrieb.whatsapp
+               + "?text=" + encodeURIComponent(text);
+      window.open(ziel, "_blank", "noopener");
+    });
+  }
+
   /* ------------------------------------------------- Fenster */
   function fensterAuf(id) {
     document.getElementById(id).hidden = false;
@@ -432,10 +578,7 @@
     document.getElementById("wahlHinter").addEventListener("click", function () { fensterZu("wahl"); });
     document.getElementById("wahlDazu").addEventListener("click", wahlUebernehmen);
 
-    document.getElementById("zurKasse").addEventListener("click", function () {
-      window.alert("Hier geht es im nächsten Schritt zur Adresseingabe und zur Bezahlung.\n\n"
-        + "Dieser Teil wird gerade fertiggestellt.");
-    });
+    kasseVerdrahten();
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { fensterZu("schub"); fensterZu("wahl"); }
