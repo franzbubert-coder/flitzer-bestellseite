@@ -203,6 +203,57 @@ a { color: var(--flamme); }
   background: var(--nacht);
   border-bottom: 1px solid var(--rand);
 }
+.suche {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 16px 0;
+}
+.suche input {
+  width: 100%;
+  padding: 11px 38px 11px 14px;
+  background: var(--kohle);
+  color: var(--sand);
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: inherit;
+}
+.suche input::placeholder { color: #7d7265; }
+.suche input:focus { outline: 2px solid var(--flamme); outline-offset: 1px; }
+.suche button {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-20%);
+  background: transparent;
+  border: 0;
+  color: var(--sand-mat);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  font-family: inherit;
+}
+
+.gericht__kz--klick {
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.gericht__kzlang {
+  font-size: 12px;
+  color: var(--gold);
+  margin: 3px 0 0;
+  line-height: 1.4;
+}
+
+.treffer {
+  font-size: 14px;
+  color: var(--sand-mat);
+  padding: 0 0 10px;
+}
+
 .reiter__innen {
   max-width: 1120px;
   margin: 0 auto;

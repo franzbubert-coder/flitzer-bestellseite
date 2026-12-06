@@ -26,6 +26,14 @@
     if (!liste || !liste.length) { return ""; }
     return liste.join(", ");
   }
+  function kzKlartext(liste) {
+    if (!liste || !liste.length) { return ""; }
+    var a = K.kennzeichnung.allergene;
+    var z = K.kennzeichnung.zusatzstoffe;
+    return liste.map(function (n) {
+      return a[n] || z[n] || n;
+    }).join(" · ");
+  }
   function preisVon(artikel) {
     if (artikel.preise) { return Math.min.apply(null, artikel.preise); }
     return artikel.preis;
@@ -129,7 +137,19 @@
 
     if (a.beschreibung) { text.appendChild(el("p", "gericht__besch", a.beschreibung)); }
     if (a.kz && a.kz.length) {
-      text.appendChild(el("p", "gericht__kz", kzText(a.kz)));
+      var kz = el("p", "gericht__kz gericht__kz--klick", kzText(a.kz));
+      kz.setAttribute("role", "button");
+      kz.setAttribute("tabindex", "0");
+      kz.title = kzKlartext(a.kz);
+      var lang = el("p", "gericht__kzlang", kzKlartext(a.kz));
+      lang.hidden = true;
+      function umschalten() { lang.hidden = !lang.hidden; }
+      kz.addEventListener("click", umschalten);
+      kz.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); umschalten(); }
+      });
+      text.appendChild(kz);
+      text.appendChild(lang);
     }
     if (a.liter) {
       var gp = a.preis / a.liter;
@@ -403,6 +423,59 @@
     });
   }
 
+  /* ------------------------------------------------- Suche */
+  function sucheVerdrahten() {
+    var feld = document.getElementById("sucheFeld");
+    var leeren = document.getElementById("sucheLeeren");
+    if (!feld) { return; }
+
+    var anzeige = el("p", "treffer");
+    anzeige.hidden = true;
+    var inhalt = document.getElementById("karteInhalt");
+    inhalt.insertBefore(anzeige, inhalt.firstChild);
+
+    function filtern() {
+      var wort = feld.value.trim().toLowerCase();
+      leeren.hidden = !wort;
+      var gefunden = 0;
+
+      K.kategorien.forEach(function (kat) {
+        var gruppe = document.getElementById("g-" + kat.schluessel);
+        if (!gruppe) { return; }
+        var karten = gruppe.querySelectorAll(".gericht");
+        var sichtbar = 0;
+        kat.artikel.forEach(function (a, i) {
+          /* Der Kategoriename muss mitgesucht werden: Die Pizzen heißen
+             "Margherita" oder "Salami", das Wort Pizza steht nur über
+             der Gruppe. Ohne ihn fand "pizza" 3 von 11 Pizzen. */
+          var heu = (a.name + " " + (a.beschreibung || "") + " "
+                     + (a.nr || "") + " " + kat.name).toLowerCase();
+          var passt = !wort || heu.indexOf(wort) > -1;
+          if (karten[i]) { karten[i].hidden = !passt; }
+          if (passt) { sichtbar += 1; }
+        });
+        gruppe.hidden = sichtbar === 0;
+        gefunden += sichtbar;
+      });
+
+      if (wort) {
+        anzeige.hidden = false;
+        anzeige.textContent = gefunden === 0
+          ? "Nichts gefunden. Versuch es mit einem anderen Wort."
+          : gefunden + (gefunden === 1 ? " Gericht gefunden" : " Gerichte gefunden");
+      } else {
+        anzeige.hidden = true;
+      }
+    }
+
+    feld.addEventListener("input", filtern);
+    leeren.addEventListener("click", function () {
+      feld.value = "";
+      filtern();
+      feld.focus();
+    });
+  }
+
   /* ------------------------------------------------- Bestellung */
   function istAbholung() {
     var g = document.querySelector('input[name="art"]:checked');
@@ -579,6 +652,7 @@
     document.getElementById("wahlDazu").addEventListener("click", wahlUebernehmen);
 
     kasseVerdrahten();
+    sucheVerdrahten();
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { fensterZu("schub"); fensterZu("wahl"); }
