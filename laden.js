@@ -107,6 +107,19 @@
   function gerichtBauen(a, kat) {
     var karte = el("article", "gericht" + (a.empfehlung ? " gericht--tipp" : ""));
 
+    if (a.bild) {
+      var bildbox = el("div", "gericht__bild");
+      var img = document.createElement("img");
+      img.src = "bilder/gerichte/" + a.bild + ".jpg";
+      img.alt = a.name;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.width = 560;
+      img.height = 560;
+      bildbox.appendChild(img);
+      karte.appendChild(bildbox);
+    }
+
     var text = el("div", "gericht__text");
     var kopf = el("div", "gericht__kopf");
     if (a.nr) { kopf.appendChild(el("span", "gericht__nr", a.nr + ".")); }

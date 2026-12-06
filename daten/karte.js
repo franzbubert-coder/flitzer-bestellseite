@@ -95,7 +95,8 @@ window.KARTE = {
       10
      ],
      "fleischwahl": true,
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "doener-tasche"
     },
     {
      "nr": "26",
@@ -109,7 +110,8 @@ window.KARTE = {
       9
      ],
      "fleischwahl": true,
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "doener-tasche"
     },
     {
      "nr": "27",
@@ -123,7 +125,8 @@ window.KARTE = {
       10
      ],
      "fleischwahl": true,
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "doener-tasche"
     },
     {
      "nr": "28",
@@ -141,7 +144,8 @@ window.KARTE = {
      "beilagenwahl": [
       "Pommes",
       "Reis"
-     ]
+     ],
+     "bild": "doenerteller"
     },
     {
      "nr": "29",
@@ -159,9 +163,11 @@ window.KARTE = {
      "beilagenwahl": [
       "Pommes",
       "Reis"
-     ]
+     ],
+     "bild": "doenerteller"
     }
-   ]
+   ],
+   "bild": "doener-spiess"
   },
   {
    "schluessel": "lahmacun",
@@ -178,7 +184,8 @@ window.KARTE = {
       8,
       10
      ],
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "lahmacun"
     },
     {
      "nr": "23",
@@ -192,7 +199,8 @@ window.KARTE = {
       10
      ],
      "fleischwahl": true,
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "lahmacun"
     },
     {
      "nr": "24",
@@ -206,9 +214,11 @@ window.KARTE = {
       10
      ],
      "fleischwahl": true,
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "doener-tasche"
     }
-   ]
+   ],
+   "bild": "lahmacun"
   },
   {
    "schluessel": "pizza",
@@ -231,7 +241,8 @@ window.KARTE = {
      "kz": [
       1,
       4
-     ]
+     ],
+     "bild": "pizza"
     },
     {
      "nr": "2",
@@ -247,7 +258,8 @@ window.KARTE = {
       7,
       8,
       11
-     ]
+     ],
+     "bild": "pizza"
     },
     {
      "nr": "3",
@@ -263,7 +275,8 @@ window.KARTE = {
       7,
       8,
       11
-     ]
+     ],
+     "bild": "pizza"
     },
     {
      "nr": "4",
@@ -277,7 +290,8 @@ window.KARTE = {
       1,
       3,
       4
-     ]
+     ],
+     "bild": "pizza"
     },
     {
      "nr": "5",
@@ -293,7 +307,8 @@ window.KARTE = {
       7,
       8,
       11
-     ]
+     ],
+     "bild": "pizza"
     },
     {
      "nr": "6",
@@ -311,7 +326,8 @@ window.KARTE = {
       10
      ],
      "fleischwahl": true,
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "pizza"
     },
     {
      "nr": "7",
@@ -330,7 +346,8 @@ window.KARTE = {
       10,
       11
      ],
-     "empfehlung": true
+     "empfehlung": true,
+     "bild": "pizza"
     },
     {
      "nr": "8",
@@ -348,7 +365,8 @@ window.KARTE = {
       8,
       9
      ],
-     "fleischwahl": true
+     "fleischwahl": true,
+     "bild": "pizza"
     },
     {
      "nr": "9",
@@ -365,7 +383,8 @@ window.KARTE = {
       7,
       8,
       11
-     ]
+     ],
+     "bild": "pizza"
     },
     {
      "nr": "10",
@@ -380,7 +399,8 @@ window.KARTE = {
       1,
       4,
       9
-     ]
+     ],
+     "bild": "pizza"
     },
     {
      "nr": "11",
@@ -397,9 +417,11 @@ window.KARTE = {
       7,
       8,
       11
-     ]
+     ],
+     "bild": "pizza"
     }
-   ]
+   ],
+   "bild": "pizza"
   },
   {
    "schluessel": "calzone",
@@ -419,7 +441,8 @@ window.KARTE = {
       11
      ],
      "fleischwahl": true,
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "calzone"
     },
     {
      "nr": "13",
@@ -431,7 +454,8 @@ window.KARTE = {
       7,
       8,
       11
-     ]
+     ],
+     "bild": "calzone"
     },
     {
      "nr": "14",
@@ -443,7 +467,8 @@ window.KARTE = {
       7,
       8,
       11
-     ]
+     ],
+     "bild": "calzone"
     },
     {
      "nr": "15",
@@ -455,7 +480,8 @@ window.KARTE = {
       7,
       8,
       11
-     ]
+     ],
+     "bild": "calzone"
     },
     {
      "nr": "16",
@@ -467,9 +493,11 @@ window.KARTE = {
       7,
       8,
       11
-     ]
+     ],
+     "bild": "calzone"
     }
-   ]
+   ],
+   "bild": "calzone"
   },
   {
    "schluessel": "pide",
@@ -486,7 +514,8 @@ window.KARTE = {
       4,
       7,
       8
-     ]
+     ],
+     "bild": "pide"
     },
     {
      "nr": "18",
@@ -498,7 +527,8 @@ window.KARTE = {
       4,
       7,
       8
-     ]
+     ],
+     "bild": "pide"
     },
     {
      "nr": "19",
@@ -510,7 +540,8 @@ window.KARTE = {
       4,
       7,
       8
-     ]
+     ],
+     "bild": "pide"
     },
     {
      "nr": "20",
@@ -525,7 +556,8 @@ window.KARTE = {
       8
      ],
      "fleischwahl": true,
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "pide"
     },
     {
      "nr": "21",
@@ -538,9 +570,11 @@ window.KARTE = {
       4,
       7,
       8
-     ]
+     ],
+     "bild": "pide"
     }
-   ]
+   ],
+   "bild": "pide"
   },
   {
    "schluessel": "burger",
@@ -558,7 +592,8 @@ window.KARTE = {
       6,
       7,
       9
-     ]
+     ],
+     "bild": "burger"
     },
     {
      "nr": "31",
@@ -571,7 +606,8 @@ window.KARTE = {
       6,
       7,
       9
-     ]
+     ],
+     "bild": "burger"
     },
     {
      "nr": "32",
@@ -584,7 +620,8 @@ window.KARTE = {
       6,
       7,
       9
-     ]
+     ],
+     "bild": "burger"
     },
     {
      "nr": "33",
@@ -597,9 +634,11 @@ window.KARTE = {
       6,
       7,
       9
-     ]
+     ],
+     "bild": "burger"
     }
-   ]
+   ],
+   "bild": "burger"
   },
   {
    "schluessel": "vegan",
@@ -614,7 +653,8 @@ window.KARTE = {
       1,
       6
      ],
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "falafel"
     },
     {
      "nr": "33b",
@@ -625,7 +665,8 @@ window.KARTE = {
       1,
       6
      ],
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "falafel"
     },
     {
      "nr": "33c",
@@ -635,7 +676,8 @@ window.KARTE = {
       1,
       6
      ],
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "falafel"
     },
     {
      "nr": "33d",
@@ -646,9 +688,11 @@ window.KARTE = {
       1,
       6
      ],
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "falafel"
     }
-   ]
+   ],
+   "bild": "falafel"
   },
   {
    "schluessel": "schnitzel",
@@ -665,7 +709,8 @@ window.KARTE = {
       4,
       8,
       9
-     ]
+     ],
+     "bild": "schnitzel"
     },
     {
      "nr": "35",
@@ -678,7 +723,8 @@ window.KARTE = {
       4,
       8,
       9
-     ]
+     ],
+     "bild": "schnitzel"
     },
     {
      "nr": "36",
@@ -691,9 +737,11 @@ window.KARTE = {
       4,
       8,
       9
-     ]
+     ],
+     "bild": "schnitzel"
     }
-   ]
+   ],
+   "bild": "schnitzel"
   },
   {
    "schluessel": "fingerfood",
@@ -708,7 +756,8 @@ window.KARTE = {
       7,
       8,
       10
-     ]
+     ],
+     "bild": "pommes"
     },
     {
      "nr": "39",
@@ -718,7 +767,8 @@ window.KARTE = {
       1,
       8
      ],
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "nuggets"
     },
     {
      "nr": "40",
@@ -728,7 +778,8 @@ window.KARTE = {
       1,
       8
      ],
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "nuggets"
     },
     {
      "nr": "41",
@@ -737,7 +788,8 @@ window.KARTE = {
      "kz": [
       4,
       9
-     ]
+     ],
+     "bild": "pommes"
     },
     {
      "nr": "42",
@@ -746,7 +798,8 @@ window.KARTE = {
      "kz": [
       4,
       9
-     ]
+     ],
+     "bild": "pommes"
     },
     {
      "nr": "43",
@@ -756,7 +809,8 @@ window.KARTE = {
      "kz": [
       4,
       9
-     ]
+     ],
+     "bild": "pommes"
     }
    ],
    "zusatz": [
@@ -768,7 +822,8 @@ window.KARTE = {
      "name": "Mayonnaise",
      "preis": 0.5
     }
-   ]
+   ],
+   "bild": "pommes"
   },
   {
    "schluessel": "salate",
@@ -784,9 +839,11 @@ window.KARTE = {
       4,
       9
      ],
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "salat"
     }
-   ]
+   ],
+   "bild": "salat"
   },
   {
    "schluessel": "saucen",
@@ -797,15 +854,18 @@ window.KARTE = {
      "nr": "46",
      "name": "Tzatziki",
      "beschreibung": "Mit hausgemachtem Fladenbrot",
-     "preis": 4.0
+     "preis": 4.0,
+     "bild": "sauce-scharf"
     },
     {
      "nr": "47",
      "name": "Scharfe Sauce (Ezme)",
      "beschreibung": "Mit hausgemachtem Fladenbrot",
-     "preis": 4.0
+     "preis": 4.0,
+     "bild": "sauce-scharf"
     }
-   ]
+   ],
+   "bild": "sauce-scharf"
   },
   {
    "schluessel": "getraenke",
@@ -815,33 +875,39 @@ window.KARTE = {
      "name": "Fritz-Kola",
      "preis": 2.5,
      "liter": 0.33,
-     "liter_bestaetigt": false
+     "liter_bestaetigt": false,
+     "bild": "getraenke"
     },
     {
      "name": "Fritz-Kola Zero",
      "preis": 2.5,
      "liter": 0.33,
-     "liter_bestaetigt": false
+     "liter_bestaetigt": false,
+     "bild": "getraenke"
     },
     {
      "name": "Fritz-Kola classic light",
      "preis": 2.5,
      "liter": 0.33,
-     "liter_bestaetigt": false
+     "liter_bestaetigt": false,
+     "bild": "getraenke"
     },
     {
      "name": "Fritz Limo Zitrone",
      "preis": 2.5,
      "liter": 0.33,
-     "liter_bestaetigt": false
+     "liter_bestaetigt": false,
+     "bild": "getraenke"
     },
     {
      "name": "Fritz-Kola Orange",
      "preis": 2.5,
      "liter": 0.33,
-     "liter_bestaetigt": false
+     "liter_bestaetigt": false,
+     "bild": "getraenke"
     }
-   ]
+   ],
+   "bild": "getraenke"
   },
   {
    "schluessel": "menues",
@@ -854,7 +920,8 @@ window.KARTE = {
      "beschreibung": "Döner Rolle, Pommes und Getränk",
      "preis": 12.0,
      "saucenwahl": true,
-     "fleischwahl": true
+     "fleischwahl": true,
+     "bild": "doener-tasche"
     },
     {
      "nr": "M2",
@@ -862,22 +929,26 @@ window.KARTE = {
      "beschreibung": "Döner Tasche, Pommes und Getränk",
      "preis": 11.5,
      "saucenwahl": true,
-     "fleischwahl": true
+     "fleischwahl": true,
+     "bild": "doener-tasche"
     },
     {
      "nr": "M3",
      "name": "Menü 3",
      "beschreibung": "6er Nuggets, Pommes und Getränk",
      "preis": 10.0,
-     "saucenwahl": true
+     "saucenwahl": true,
+     "bild": "nuggets"
     },
     {
      "nr": "M4",
      "name": "Menü 4",
      "beschreibung": "Burger, Pommes und Getränk",
-     "preis": 11.5
+     "preis": 11.5,
+     "bild": "burger"
     }
-   ]
+   ],
+   "bild": "doenerteller"
   }
  ],
  "angebote": [
@@ -894,5 +965,6 @@ window.KARTE = {
    ],
    "bis_uhrzeit": "16:45"
   }
- ]
+ ],
+ "bildhinweis": "Alle Abbildungen sind Beispielbilder. Das gelieferte Gericht kann abweichen."
 };

@@ -273,6 +273,30 @@ a { color: var(--flamme); }
   min-width: 0;
 }
 .gericht--tipp { border-color: var(--gold); }
+
+/* Bild in einer Box mit festem Seitenverhältnis, das Bild selbst
+   absolut darin: sonst gewinnen die width/height-Attribute des img
+   gegen jede CSS-Höhe. */
+.gericht__bild {
+  position: relative;
+  flex: 0 0 88px;
+  width: 88px;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--kohle-2);
+  min-width: 0;
+}
+.gericht__bild img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .gericht__text { flex: 1; min-width: 0; }
 .gericht__kopf { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .gericht__nr {
@@ -569,6 +593,7 @@ a { color: var(--flamme); }
   .held__text { font-size: 18px; }
   .band__innen { grid-template-columns: repeat(3, 1fr); gap: 24px; padding-block: 18px; }
   .gitter { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .gericht__bild { flex-basis: 104px; width: 104px; }
   .kennz__listen { grid-template-columns: 1fr 1fr; }
   .fuss__innen { grid-template-columns: repeat(3, 1fr); }
   .schub__blatt {
@@ -596,8 +621,11 @@ a { color: var(--flamme); }
 /* ---------------------------------------------------------- ab 990 */
 @media screen and (min-width: 990px) {
   .held__titel { font-size: 54px; }
-  .gitter { grid-template-columns: repeat(3, 1fr); }
   .kopf__logo { height: 56px; }
+  /* Bewusst zwei Spalten statt drei: mit Bild, Text, Preis und Knopf in
+     einer Zeile bricht der Gerichtname bei drei Spalten mitten im Wort. */
+  .gericht__bild { flex-basis: 116px; width: 116px; }
+  .gericht__name { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
