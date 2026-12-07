@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Küche – Flitzer Döner &amp; Pizza</title>
+<style>
+  :root {
+    --nacht: #12100e; --kohle: #1d1915; --kohle-2: #262019; --rand: #3a3128;
+    --sand: #f5f0e8; --sand-mat: #c9bfb0; --flamme: #ff7a18; --glut: #d9361b;
+    --gruen: #3fae5a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: "Segoe UI", -apple-system, Arial, sans-serif;
+    background: var(--nacht); color: var(--sand); font-size: 17px;
+  }
+  .kopf {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding-bottom: 12px; border-bottom: 1px solid var(--rand); margin-bottom: 16px;
+  }
+  .kopf h1 { font-size: 21px; margin: 0; flex: 1; }
+  .lampe {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px; color: var(--sand-mat);
+  }
+  .lampe::before {
+    content: ""; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--sand-mat);
+  }
+  .lampe[data-zustand="an"]::before { background: var(--gruen); }
+  .lampe[data-zustand="fehler"]::before { background: var(--glut); }
+  .knopf {
+    padding: 11px 18px; border: 0; border-radius: 7px; font-size: 15px;
+    font-weight: 700; cursor: pointer; font-family: inherit;
+    background: linear-gradient(180deg, var(--flamme), var(--glut)); color: #fff;
+  }
+  .knopf--zweit {
+    background: transparent; color: var(--sand); border: 2px solid var(--rand);
+  }
+  .hinweis { color: var(--sand-mat); font-size: 15px; line-height: 1.5; }
+  .hinweis code {
+    background: var(--kohle-2); padding: 2px 6px; border-radius: 4px;
+    font-size: 14px;
+  }
+
+  .liste { display: grid; gap: 12px; }
+  .fall {
+    background: var(--kohle); border: 1px solid var(--rand);
+    border-left: 5px solid var(--flamme); border-radius: 10px; padding: 14px 16px;
+  }
+  .fall--alt { border-left-color: var(--rand); opacity: 0.68; }
+  .fall__kopf {
+    display: flex; justify-content: space-between; gap: 12px;
+    align-items: baseline; flex-wrap: wrap;
+  }
+  .fall__name { font-size: 19px; font-weight: 700; margin: 0; }
+  .fall__zeit { font-size: 14px; color: var(--sand-mat); }
+  .fall__art {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; background: var(--kohle-2); color: var(--sand-mat);
+    border-radius: 4px; padding: 3px 8px;
+  }
+  .fall__posten { margin: 10px 0 0; padding: 0; list-style: none; }
+  .fall__posten li { padding: 3px 0; }
+  .fall__opt { font-size: 14px; color: var(--sand-mat); padding-left: 18px; }
+  .fall__fuss {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--rand);
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+  .fall__summe { font-weight: 700; font-size: 18px; flex: 1; }
+  .leer { color: var(--sand-mat); padding: 28px 2px; }
+</style>
+</head>
+<body>
+
+<div class="kopf">
+  <h1>Küche</h1>
+  <span class="lampe" id="lampe" data-zustand="aus">Verbindung</span>
+  <button class="knopf" id="tonAn" type="button">Ton einschalten</button>
+  <button class="knopf knopf--zweit" id="autoDruck" type="button">Druck: aus</button>
+</div>
+
+<div id="inhalt">
+  <p class="hinweis" id="start">Diese Seite liegt auf dem Gerät im Laden und
+  bleibt den ganzen Tag offen. Kommt eine Bestellung herein, erscheint sie
+  hier, es klingelt, und der Bon geht in den Drucker.</p>
+</div>
+
+<script src="daten/karte.js?v=202612070837"></script>
+<script>
+(function () {
+  "use strict";
+
+  var ABSTAND = 6000;          // alle 6 Sekunden nachsehen
+  var gesehen = {};            // Kennungen, die schon da waren
+  var tonAn = false;
+  var druckAn = false;
+  var ersterLauf = true;
+  var adresse = "";
+
+  function el(tag, klasse, text) {
+    var e = document.createElement(tag);
+    if (klasse) { e.className = klasse; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+  function euro(n) { return (n || 0).toFixed(2).replace(".", ",") + " €"; }
+
+  /* Ein kurzer Doppelton, ohne Tondatei - der Browser erzeugt ihn selbst. */
+  function klingeln() {
+    if (!tonAn) { return; }
+    try {
+      var A = window.AudioContext || window.webkitAudioContext;
+      var k = new A();
+      [0, 0.22].forEach(function (versatz) {
+        var o = k.createOscillator();
+        var g = k.createGain();
+        o.type = "sine";
+        o.frequency.value = versatz ? 1180 : 880;
+        g.gain.setValueAtTime(0.0001, k.currentTime + versatz);
+        g.gain.exponentialRampToValueAtTime(0.5, k.currentTime + versatz + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, k.currentTime + versatz + 0.18);
+        o.connect(g); g.connect(k.destination);
+        o.start(k.currentTime + versatz);
+        o.stop(k.currentTime + versatz + 0.2);
+      });
+    } catch (e) { /* ohne Ton weiterlaufen */ }
+  }
+
+  function nachBase64(s) {
+    var bytes = new TextEncoder().encode(s);
+    var roh = "";
+    bytes.forEach(function (b) { roh += String.fromCharCode(b); });
+    return btoa(roh).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function bonFenster(bon) {
+    var basis = window.location.href.split("?")[0].split("#")[0]
+                  .replace(/kueche\.html$/, "");
+    var u = basis + "bon.html?druck=1&b=" + nachBase64(JSON.stringify(bon));
+    window.open(u, "_blank", "width=420,height=640");
+  }
+
+  function fallBauen(e, neu) {
+    var b = e.bon || {};
+    var k = el("article", "fall" + (neu ? "" : " fall--alt"));
+
+    var kopf = el("div", "fall__kopf");
+    kopf.appendChild(el("h2", "fall__name", b.name || "Ohne Namen"));
+    kopf.appendChild(el("span", "fall__art",
+                        b.art === "abholung" ? "Abholung" : "Lieferung"));
+    kopf.appendChild(el("span", "fall__zeit", b.zeitpunkt || ""));
+    k.appendChild(kopf);
+
+    var liste = el("ul", "fall__posten");
+    (b.posten || []).forEach(function (p) {
+      var li = el("li", null, p.menge + "x " + (p.nr ? p.nr + ". " : "") + p.name);
+      liste.appendChild(li);
+      if (p.optionen && p.optionen.length) {
+        liste.appendChild(el("li", "fall__opt", p.optionen.join(", ")));
+      }
+    });
+    k.appendChild(liste);
+
+    if (b.adresse) { k.appendChild(el("p", "fall__opt", b.adresse)); }
+    if (b.telefon) { k.appendChild(el("p", "fall__opt", "Tel. " + b.telefon)); }
+    if (b.anmerkung) {
+      k.appendChild(el("p", "fall__opt", "Anmerkung: " + b.anmerkung));
+    }
+
+    var fuss = el("div", "fall__fuss");
+    fuss.appendChild(el("span", "fall__summe", euro(b.gesamt)));
+    var dr = el("button", "knopf", "Bon drucken");
+    dr.type = "button";
+    dr.addEventListener("click", function () { bonFenster(b); });
+    fuss.appendChild(dr);
+    k.appendChild(fuss);
+    return k;
+  }
+
+  function zeichnen(eintraege) {
+    var inhalt = document.getElementById("inhalt");
+    inhalt.innerHTML = "";
+    if (!eintraege.length) {
+      inhalt.appendChild(el("p", "leer", "Noch keine Bestellung heute."));
+      return;
+    }
+    var liste = el("div", "liste");
+    eintraege.forEach(function (e) {
+      liste.appendChild(fallBauen(e, !!e._neu));
+    });
+    inhalt.appendChild(liste);
+  }
+
+  function lampe(zustand, text) {
+    var l = document.getElementById("lampe");
+    l.setAttribute("data-zustand", zustand);
+    l.textContent = text;
+  }
+
+  function nachsehen() {
+    if (!adresse) { return; }
+    fetch(adresse + "?seit=" + encodeURIComponent(
+            new Date(Date.now() - 12 * 3600 * 1000).toISOString()),
+          { cache: "no-store" })
+      .then(function (a) {
+        if (!a.ok) { throw new Error("Antwort " + a.status); }
+        return a.json();
+      })
+      .then(function (d) {
+        var eintraege = (d && d.bestellungen) || [];
+        var frische = [];
+        eintraege.forEach(function (e) {
+          var kennung = e.id || (e.bon && e.bon.zeitpunkt + e.bon.name);
+          if (!gesehen[kennung]) {
+            gesehen[kennung] = true;
+            if (!ersterLauf) { e._neu = true; frische.push(e); }
+          }
+        });
+        eintraege.sort(function (a, b) {
+          return (b.id || "").localeCompare(a.id || "");
+        });
+        zeichnen(eintraege);
+        if (frische.length) {
+          klingeln();
+          if (druckAn) {
+            frische.forEach(function (e) { bonFenster(e.bon || {}); });
+          }
+        }
+        ersterLauf = false;
+        lampe("an", "Verbunden");
+      })
+      .catch(function (f) {
+        lampe("fehler", "Keine Verbindung");
+      });
+  }
+
+  /* --- Bedienung ---------------------------------------------------- */
+  document.getElementById("tonAn").addEventListener("click", function () {
+    tonAn = !tonAn;
+    this.textContent = tonAn ? "Ton: an" : "Ton einschalten";
+    if (tonAn) { klingeln(); }
+  });
+  document.getElementById("autoDruck").addEventListener("click", function () {
+    druckAn = !druckAn;
+    this.textContent = druckAn ? "Druck: an" : "Druck: aus";
+  });
+
+  /* --- Start -------------------------------------------------------- */
+  function start() {
+    adresse = (window.KARTE && window.KARTE.bestellserver
+               && window.KARTE.bestellserver.adresse) || "";
+    if (!adresse) {
+      lampe("aus", "Noch nicht eingerichtet");
+      document.getElementById("start").innerHTML =
+        "Diese Seite empfängt Bestellungen, sobald die Annahmestelle "
+        + "eingetragen ist. Bis dahin kommt jede Bestellung weiter über "
+        + "WhatsApp an, und der Link in der Nachricht druckt den Bon.";
+      return;
+    }
+    nachsehen();
+    window.setInterval(nachsehen, ABSTAND);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
+</html>

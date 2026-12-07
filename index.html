@@ -22,7 +22,7 @@
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="stylesheet" href="stil.css?v=202612061759">
+<link rel="stylesheet" href="stil.css?v=202612070837">
 
 <script type="application/ld+json">
 {
@@ -41,7 +41,12 @@
   "telephone": "+4953612216038",
   "openingHoursSpecification": [{
     "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+    "dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday"],
+    "opens": "11:00",
+    "closes": "21:00"
+  },{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Friday","Saturday"],
     "opens": "11:00",
     "closes": "22:00"
   }],
@@ -56,7 +61,7 @@
 <header class="kopf" id="kopf">
   <div class="kopf__innen">
     <a href="#oben" class="kopf__marke">
-      <img src="bilder/flitzer-logo-feuer.jpg" alt="Flitzer Döner und Pizza" class="kopf__logo">
+      <img src="bilder/flitzer-logo-kopf.jpg" alt="Flitzer Döner und Pizza" class="kopf__logo">
     </a>
     <div class="kopf__rechts">
       <span class="status" id="status" data-zustand="pruefe">
@@ -76,7 +81,7 @@
     <div class="held__inhalt">
       <p class="held__ober">Wolfsburg · Anemonenweg 6</p>
       <h1 class="held__titel">Döner wie er sein soll.<br>Frisch. Heiß. Sofort.</h1>
-      <p class="held__text">Frisch gebackenes Fladenbrot zu jedem Döner. Dazu Pizza aus dem Ofen, Smash Burger und Schnitzel. Bestell direkt bei uns – ohne Umweg, ohne Aufpreis.</p>
+      <p class="held__text">Frisch gebackenes Fladenbrot zu jedem Döner. Dazu Pizza aus dem Ofen, Burger und Schnitzel. Bestell direkt bei uns – ohne Umweg, ohne Aufpreis.</p>
       <div class="held__knoepfe">
         <a href="#karte" class="knopf knopf--haupt">Jetzt bestellen</a>
         <a href="#liefern" class="knopf knopf--zweit">Liefergebiet</a>
@@ -87,7 +92,7 @@
   <section class="band" aria-label="Das Wichtigste auf einen Blick">
     <div class="band__innen">
       <div class="band__punkt">
-        <strong>Täglich 11–22 Uhr</strong>
+        <strong>So–Do 11–21, Fr+Sa 11–22 Uhr</strong>
         <span>Lieferung 12–21 Uhr</span>
       </div>
       <div class="band__punkt">
@@ -134,7 +139,7 @@
         </thead>
         <tbody id="zonenTabelle"></tbody>
       </table>
-      <p class="liefern__nach">Lieferzeiten täglich von 12 bis 21 Uhr. Abholen kannst du bei uns jeden Tag von 11 bis 22 Uhr.</p>
+      <p class="liefern__nach">Lieferzeiten täglich von 12 bis 21 Uhr. Abholen kannst du Sonntag bis Donnerstag von 11 bis 21 Uhr, Freitag und Samstag von 11 bis 22 Uhr.</p>
     </div>
   </section>
 
@@ -160,7 +165,7 @@
     </div>
     <div class="fuss__block">
       <h3>Öffnungszeiten</h3>
-      <p>Laden: täglich 11:00 – 22:00 Uhr<br>Lieferung: täglich 12:00 – 21:00 Uhr</p>
+      <p>Laden: Sonntag – Donnerstag 11:00 – 21:00 Uhr<br>Freitag + Samstag 11:00 – 22:00 Uhr<br>Lieferung: täglich 12:00 – 21:00 Uhr</p>
     </div>
     <div class="fuss__block">
       <h3>Rechtliches</h3>
@@ -310,7 +315,7 @@
   </aside>
 </div>
 
-<script src="daten/karte.js?v=202612061759"></script>
-<script src="laden.js?v=202612061759"></script>
+<script src="daten/karte.js?v=202612070837"></script>
+<script src="laden.js?v=202612070837"></script>
 </body>
 </html>

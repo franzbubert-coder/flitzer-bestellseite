@@ -8,9 +8,31 @@ window.KARTE = {
   "telefon": "05361 221 6038",
   "telefon_link": "+4953612216038",
   "whatsapp": "491739319506",
-  "oeffnungszeiten": "Täglich 11:00 – 22:00 Uhr",
+  "oeffnungszeiten": "So – Do 11:00 – 21:00 Uhr · Fr + Sa 11:00 – 22:00 Uhr",
   "lieferzeiten": "Täglich 12:00 – 21:00 Uhr",
-  "versprechen": "Frisch gebackenes Fladenbrot zu jedem Döner"
+  "versprechen": "Frisch gebackenes Fladenbrot zu jedem Döner",
+  "oeffnungszeiten_kurz": "So–Do 11–21 · Fr+Sa 11–22 Uhr",
+  "oeffnungszeiten_tage": [
+   {
+    "tage": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "von": 11,
+    "bis": 21
+   },
+   {
+    "tage": [
+     5,
+     6
+    ],
+    "von": 11,
+    "bis": 22
+   }
+  ]
  },
  "kennzeichnung": {
   "allergene": {
@@ -578,7 +600,7 @@ window.KARTE = {
   },
   {
    "schluessel": "burger",
-   "name": "Smash Burger",
+   "name": "Burger",
    "hinweis": "Alle Burger werden mit Salat, Tomate, Zwiebel und Burgersauce belegt.",
    "artikel": [
     {
@@ -864,8 +886,7 @@ window.KARTE = {
      "preis": 4.0,
      "bild": "sauce-scharf"
     }
-   ],
-   "bild": "sauce-scharf"
+   ]
   },
   {
    "schluessel": "getraenke",
@@ -904,6 +925,24 @@ window.KARTE = {
      "preis": 2.5,
      "liter": 0.33,
      "liter_bestaetigt": false,
+     "bild": "getraenke"
+    },
+    {
+     "name": "Eistee Pfirsich",
+     "preis": 2.5,
+     "preis_bestaetigt": false,
+     "bild": "getraenke"
+    },
+    {
+     "name": "Eistee Zitrone",
+     "preis": 2.5,
+     "preis_bestaetigt": false,
+     "bild": "getraenke"
+    },
+    {
+     "name": "Eistee Waldfrucht",
+     "preis": 2.5,
+     "preis_bestaetigt": false,
      "bild": "getraenke"
     }
    ],
@@ -948,7 +987,7 @@ window.KARTE = {
      "bild": "burger"
     }
    ],
-   "bild": "doenerteller"
+   "bild": "menue"
   }
  ],
  "angebote": [
@@ -971,5 +1010,8 @@ window.KARTE = {
   "paypal_id": "",
   "waehrung": "EUR",
   "vor_ort_moeglich": true
+ },
+ "bestellserver": {
+  "adresse": ""
  }
 };

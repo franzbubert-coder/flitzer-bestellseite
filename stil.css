@@ -69,6 +69,16 @@ a { color: var(--flamme); }
 }
 .knopf--zweit:hover { border-color: var(--flamme); }
 .knopf--voll { width: 100%; display: block; }
+/* Kleiner Nebenknopf im Auswahlfenster, z. B. "Alle Saucen" */
+.knopf--klein {
+  margin-top: 8px;
+  padding: 9px 16px;
+  font-size: 14px;
+  background: transparent;
+  color: var(--sand);
+  border: 1px solid var(--rand);
+}
+.knopf--klein:hover { border-color: var(--flamme); color: var(--flamme); }
 
 /* ---------------------------------------------------------- Kopf */
 .kopf {
@@ -292,6 +302,47 @@ a { color: var(--flamme); }
 .laden { color: var(--sand-mat); padding: 24px 0; }
 
 .gruppe { margin-bottom: 32px; scroll-margin-top: 120px; }
+
+/* Breites Bild ueber jeder Kategorie. Box mit Seitenverhaeltnis, Bild
+   absolut darin - sonst gewinnen die width/height-Attribute des img. */
+.gruppe__bild {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 6;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--kohle-2);
+  margin-bottom: 12px;
+}
+.gruppe__bild img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.gruppe__bild::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 9, 7, 0) 35%, rgba(12, 9, 7, 0.82) 100%);
+}
+.gruppe__bildtitel {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 10px;
+  z-index: 1;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  letter-spacing: 0.01em;
+}
+
 .gruppe__kopf { margin-bottom: 14px; }
 .gruppe__titel {
   font-size: 22px;
@@ -325,28 +376,8 @@ a { color: var(--flamme); }
 }
 .gericht--tipp { border-color: var(--gold); }
 
-/* Bild in einer Box mit festem Seitenverhältnis, das Bild selbst
-   absolut darin: sonst gewinnen die width/height-Attribute des img
-   gegen jede CSS-Höhe. */
-.gericht__bild {
-  position: relative;
-  flex: 0 0 88px;
-  width: 88px;
-  aspect-ratio: 1 / 1;
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--kohle-2);
-  min-width: 0;
-}
-.gericht__bild img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
+/* Die Gerichte tragen seit dem 07.12. kein eigenes Bild mehr - es steht
+   einmal gross ueber der Kategorie (.gruppe__bild). */
 
 .gericht__text { flex: 1; min-width: 0; }
 .gericht__kopf { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -673,7 +704,11 @@ a { color: var(--flamme); }
   .held__text { font-size: 18px; }
   .band__innen { grid-template-columns: repeat(3, 1fr); gap: 24px; padding-block: 18px; }
   .gitter { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .gericht__bild { flex-basis: 104px; width: 104px; }
+  /* Auf breiten Bildschirmen wuerde das Band bei festem 16:6 den halben
+     Schirm fuellen. Feste Hoehe statt Seitenverhaeltnis - das Bild wird
+     ohnehin per object-fit eingepasst. */
+  .gruppe__bild { aspect-ratio: auto; height: 190px; }
+  .gruppe__bildtitel { font-size: 26px; }
   .kennz__listen { grid-template-columns: 1fr 1fr; }
   .fuss__innen { grid-template-columns: repeat(3, 1fr); }
   .schub__blatt {
@@ -702,10 +737,13 @@ a { color: var(--flamme); }
 @media screen and (min-width: 990px) {
   .held__titel { font-size: 54px; }
   .kopf__logo { height: 56px; }
-  /* Bewusst zwei Spalten statt drei: mit Bild, Text, Preis und Knopf in
-     einer Zeile bricht der Gerichtname bei drei Spalten mitten im Wort. */
-  .gericht__bild { flex-basis: 116px; width: 116px; }
-  .gericht__name { font-size: 18px; }
+  /* Seit dem 07.12. tragen die Gerichte kein eigenes Bild mehr, das Bild
+     steht einmal gross ueber der Kategorie. Dadurch passt der Name jetzt
+     auch in drei Spalten, ohne mitten im Wort zu brechen - bei 58
+     Gerichten spart das viel Scrollen. */
+  .gitter { grid-template-columns: repeat(3, 1fr); }
+  .gruppe__bild { height: 220px; }
+  .gericht__name { font-size: 17px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

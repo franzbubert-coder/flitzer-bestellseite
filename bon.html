@@ -156,6 +156,14 @@
   bon.appendChild(el("p", "fuss", "Preise inkl. MwSt. · Guten Appetit!"));
 
   document.title = "Bestellung " + (d.name || "") + " – Flitzer";
+
+  /* Im Betrieb bleibt keine Zeit fuer einen zweiten Klick: wird die Seite
+     mit &druck=1 geoeffnet, geht der Druckdialog von allein auf. Der Link
+     in der Bestellung traegt den Parameter. */
+  var sofort = new URLSearchParams(window.location.search).get("druck");
+  if (sofort === "1") {
+    window.setTimeout(function () { window.print(); }, 350);
+  }
 })();
 
 document.getElementById("drucken").addEventListener("click", function () {

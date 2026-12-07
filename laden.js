@@ -40,12 +40,24 @@
   }
 
   /* ------------------------------------------------- Öffnungsstatus */
+  /* Seit 07.12. nicht mehr jeden Tag gleich: So–Do bis 21 Uhr,
+     Fr+Sa bis 22 Uhr. Die Zeiten stehen in der Karte, nicht hier. */
+  function heuteGeoeffnet() {
+    var tage = (K.betrieb && K.betrieb.oeffnungszeiten_tage) || [];
+    var tag = new Date().getDay();
+    for (var i = 0; i < tage.length; i += 1) {
+      if (tage[i].tage.indexOf(tag) !== -1) { return tage[i]; }
+    }
+    return null;
+  }
+
   function statusSetzen() {
     var knoten = document.getElementById("status");
     if (!knoten) { return; }
     var jetzt = new Date();
     var std = jetzt.getHours() + jetzt.getMinutes() / 60;
-    var offen = std >= 11 && std < 22;
+    var heute = heuteGeoeffnet();
+    var offen = !!heute && std >= heute.von && std < heute.bis;
     var liefert = std >= 12 && std < 21;
     knoten.setAttribute("data-zustand", offen ? "offen" : "zu");
     var text = knoten.querySelector(".status__text");
@@ -88,10 +100,28 @@
       var gruppe = el("section", "gruppe");
       gruppe.id = "g-" + kat.schluessel;
 
+      /* Ein breites Bild je Kategorie statt eines kleinen an jedem Gericht.
+         Der Kunde hat zu Recht gesagt: dasselbe Bild zehnmal untereinander
+         sieht nach Katalog aus, nicht nach Essen. */
+      if (kat.bild) {
+        var band = el("div", "gruppe__bild");
+        var kb = document.createElement("img");
+        kb.src = "bilder/gerichte/" + kat.bild + ".jpg";
+        kb.alt = kat.name;
+        kb.loading = "lazy";
+        kb.decoding = "async";
+        kb.width = 560;
+        kb.height = 560;
+        band.appendChild(kb);
+        band.appendChild(el("h2", "gruppe__bildtitel", kat.name));
+        gruppe.appendChild(band);
+      }
+
       var kopf = el("div", "gruppe__kopf");
-      kopf.appendChild(el("h2", "gruppe__titel", kat.name));
+      /* Steht der Name schon im Bild, nicht noch einmal darunter. */
+      if (!kat.bild) { kopf.appendChild(el("h2", "gruppe__titel", kat.name)); }
       if (kat.hinweis) { kopf.appendChild(el("p", "gruppe__hinweis", kat.hinweis)); }
-      gruppe.appendChild(kopf);
+      if (kopf.childNodes.length) { gruppe.appendChild(kopf); }
 
       var gitter = el("div", "gitter");
       kat.artikel.forEach(function (a) {
@@ -115,18 +145,8 @@
   function gerichtBauen(a, kat) {
     var karte = el("article", "gericht" + (a.empfehlung ? " gericht--tipp" : ""));
 
-    if (a.bild) {
-      var bildbox = el("div", "gericht__bild");
-      var img = document.createElement("img");
-      img.src = "bilder/gerichte/" + a.bild + ".jpg";
-      img.alt = a.name;
-      img.loading = "lazy";
-      img.decoding = "async";
-      img.width = 560;
-      img.height = 560;
-      bildbox.appendChild(img);
-      karte.appendChild(bildbox);
-    }
+    /* Kein Bild mehr am einzelnen Gericht - das Bild steht jetzt einmal
+       gross ueber der Kategorie. */
 
     var text = el("div", "gericht__text");
     var kopf = el("div", "gericht__kopf");
@@ -238,39 +258,66 @@
       koerper.appendChild(wahlGruppe("beilage", "Welche Beilage?", a.beilagenwahl, true));
     }
     if (a.saucenwahl) {
-      koerper.appendChild(wahlGruppe("sauce", "Welche Sauce?", K.saucen_zur_auswahl, true));
+      // Mehrfachauswahl: viele Gaeste wollen zwei oder drei Saucen, manche gar
+      // keine. Darum Kaestchen statt Radioknoepfe und nichts vorausgewaehlt.
+      koerper.appendChild(wahlGruppe("sauce", "Welche Saucen?", K.saucen_zur_auswahl,
+                                     false, true));
     }
     fensterAuf("wahl");
   }
 
-  function wahlGruppe(name, titel, werte, pflicht) {
+  function wahlGruppe(name, titel, werte, pflicht, mehrfach) {
     var g = el("div", "wahlgruppe");
     var h = el("h3", null, titel + " ");
-    if (pflicht) {
+    if (mehrfach) {
+      h.appendChild(el("span", "wahlgruppe__pflicht", "· mehrere möglich"));
+    } else if (pflicht) {
       h.appendChild(el("span", "wahlgruppe__pflicht", "· bitte auswählen"));
     }
     g.appendChild(h);
     werte.forEach(function (w, i) {
       var label = el("label", "wahloption");
       var input = document.createElement("input");
-      input.type = "radio";
+      input.type = mehrfach ? "checkbox" : "radio";
       input.name = name;
       input.value = w;
-      if (i === 0) { input.checked = true; }
+      if (!mehrfach && i === 0) { input.checked = true; }
       label.appendChild(input);
       label.appendChild(el("span", null, w));
       g.appendChild(label);
     });
+    if (mehrfach) {
+      // Ein Knopf fuer "alle" - der haeufigste Wunsch am Tresen.
+      var alle = el("button", "knopf knopf--klein", "Alle Saucen");
+      alle.type = "button";
+      alle.addEventListener("click", function () {
+        var felder = [].slice.call(g.querySelectorAll('input[type="checkbox"]'));
+        var fehltNoch = felder.some(function (f) { return !f.checked; });
+        felder.forEach(function (f) { f.checked = fehltNoch; });
+        alle.textContent = fehltNoch ? "Keine Sauce" : "Alle Saucen";
+      });
+      g.appendChild(alle);
+      g.appendChild(el("p", "gruppe__hinweis",
+                       "Nichts angekreuzt heißt: ohne Sauce."));
+    }
     return g;
   }
 
   function wahlUebernehmen() {
     if (!offenerArtikel) { return; }
     var optionen = {};
-    ["fleisch", "beilage", "sauce"].forEach(function (n) {
+    ["fleisch", "beilage"].forEach(function (n) {
       var gewaehlt = document.querySelector('input[name="' + n + '"]:checked');
       if (gewaehlt) { optionen[n] = gewaehlt.value; }
     });
+    var saucen = [].slice.call(
+      document.querySelectorAll('input[name="sauce"]:checked')
+    ).map(function (i) { return i.value; });
+    if (saucen.length) {
+      optionen.sauce = saucen.join(" + ");
+    } else if (document.querySelector('input[name="sauce"]')) {
+      optionen.sauce = "ohne Sauce";
+    }
     korbDazu(offenerArtikel.artikel, offenerArtikel.vorgabe, optionen);
     fensterZu("wahl");
     offenerArtikel = null;
@@ -509,7 +556,7 @@
     }
     hinweis.className = "hinweis";
     hinweis.textContent = abholung
-      ? "Abholung bei uns am Anemonenweg 6, täglich von 11 bis 22 Uhr."
+      ? "Abholung bei uns am Anemonenweg 6, " + K.betrieb.oeffnungszeiten_kurz + "."
       : "Wir liefern täglich von 12 bis 21 Uhr.";
     knopf.disabled = false;
     knopf.style.opacity = "1";
@@ -584,7 +631,7 @@
     t.push("");
     t.push("Zahlung: " + zahlungstext());
     t.push("");
-    t.push("Bon zum Ausdrucken:");
+    t.push("Bon drucken (antippen, Druck startet von allein):");
     t.push(bonLink());
     return t.join("\n");
   }
@@ -639,7 +686,32 @@
   function bonLink() {
     var basis = window.location.href.split("?")[0].split("#")[0]
                   .replace(/index\.html$/, "");
-    return basis + "bon.html?b=" + nachBase64(JSON.stringify(bonDaten()));
+    return basis + "bon.html?druck=1&b=" + nachBase64(JSON.stringify(bonDaten()));
+  }
+
+  /* Meldet die Bestellung zusaetzlich an den Laden, damit der Bon dort von
+     allein aus dem Drucker kommt - im Betrieb bleibt keine Zeit, in
+     WhatsApp nachzusehen. Steht in den Daten keine Adresse, passiert hier
+     nichts und die Bestellung laeuft wie bisher ueber WhatsApp.
+     Die Meldung ist bewusst ein Zusatz, kein Ersatz: faellt sie aus,
+     merkt der Gast davon nichts. */
+  function anDenLadenMelden() {
+    var ziel = K.bestellserver && K.bestellserver.adresse;
+    if (!ziel) { return; }
+    try {
+      var nutzlast = JSON.stringify({
+        bon: bonDaten(),
+        text: bestelltextBauen()
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(ziel, new Blob([nutzlast],
+                             { type: "text/plain;charset=UTF-8" }));
+      } else {
+        fetch(ziel, { method: "POST", body: nutzlast, keepalive: true,
+                      headers: { "Content-Type": "text/plain;charset=UTF-8" } })
+          .catch(function () { });
+      }
+    } catch (e) { /* Der Gast soll davon nichts merken. */ }
   }
 
   /* Online-Zahlung ist vorbereitet: Sobald in den Daten eine
@@ -683,6 +755,7 @@
       }
       if (!kasseRechnen()) { return; }
       var text = bestelltextBauen();
+      anDenLadenMelden();
       var ziel = "https://wa.me/" + K.betrieb.whatsapp
                + "?text=" + encodeURIComponent(text);
       window.open(ziel, "_blank", "noopener");
