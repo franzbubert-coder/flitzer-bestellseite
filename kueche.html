@@ -72,6 +72,30 @@
   }
   .fall__summe { font-weight: 700; font-size: 18px; flex: 1; }
   .leer { color: var(--sand-mat); padding: 28px 2px; }
+
+  /* Zeit beim Annehmen - Wunsch des Kunden: "dass man die Zeit einstellen
+     kann, so wie bei Lieferando" (Wunsch vom 08.12.). */
+  .fall--zu { border-left-color: var(--gruen); }
+  .zeit {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--rand);
+  }
+  .zeit__frage { font-size: 14px; color: var(--sand-mat); margin: 0 0 8px; }
+  .zeit__knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
+  .zeit__knopf {
+    padding: 13px 16px; border: 2px solid var(--rand); border-radius: 7px;
+    background: var(--kohle-2); color: var(--sand); font-size: 17px;
+    font-weight: 700; cursor: pointer; font-family: inherit; min-width: 62px;
+  }
+  .zeit__knopf:active { border-color: var(--flamme); }
+  .zeit__stand {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    font-size: 16px;
+  }
+  .zeit__uhr { font-weight: 700; color: var(--gruen); }
+  .zeit__rest { color: var(--sand-mat); font-size: 14px; flex: 1; }
+  .zeit__rest--eilig { color: var(--flamme); font-weight: 700; }
+  .zeit__rest--drueber { color: var(--glut); font-weight: 700; }
+  .knopf--klein { padding: 8px 12px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -89,7 +113,7 @@
   hier, es klingelt, und der Bon geht in den Drucker.</p>
 </div>
 
-<script src="daten/karte.js?v=202612070837"></script>
+<script src="daten/karte.js?v=202612081338"></script>
 <script>
 (function () {
   "use strict";
@@ -144,9 +168,118 @@
     window.open(u, "_blank", "width=420,height=640");
   }
 
+  /* --- Zeit beim Annehmen -------------------------------------------
+     Der Laden tippt eine Dauer an, die Bestellung gilt damit als
+     angenommen. Die fertige Uhrzeit steht im Fall, laeuft als
+     Rueckwaertszaehler mit und geht auf den Bon. Der Gast erfaehrt sie
+     ueber WhatsApp - denselben Weg, auf dem seine Bestellung herkam.
+     Das laeuft bewusst ohne Server: nichts davon braucht die
+     Annahmestelle, es funktioniert ab dem ersten Tag. */
+  var ANNAHME_SCHLUESSEL = "flitzer.annahme.v1";
+  var DAUERN = [15, 20, 30, 45, 60, 90];
+  var annahmen = {};
+
+  function annahmenLaden() {
+    try {
+      var r = window.localStorage.getItem(ANNAHME_SCHLUESSEL);
+      var d = r ? JSON.parse(r) : {};
+      /* Alles aelter als 18 Stunden wegwerfen, damit nichts auflaeuft. */
+      var grenze = Date.now() - 18 * 3600 * 1000;
+      Object.keys(d).forEach(function (k) {
+        if (!d[k] || !d[k].um || d[k].um < grenze) { delete d[k]; }
+      });
+      annahmen = d;
+    } catch (e) { annahmen = {}; }
+  }
+  function annahmenSichern() {
+    try {
+      window.localStorage.setItem(ANNAHME_SCHLUESSEL, JSON.stringify(annahmen));
+    } catch (e) { /* Ohne Speicher laeuft es nur fuer diese Sitzung. */ }
+  }
+  function kennungVon(e) {
+    return e.id || ((e.bon && e.bon.zeitpunkt) || "") + ((e.bon && e.bon.name) || "");
+  }
+  function uhrzeit(ms) {
+    var d = new Date(ms);
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+  function restText(fertigMs) {
+    var min = Math.round((fertigMs - Date.now()) / 60000);
+    if (min > 1)  { return ["noch " + min + " Minuten", min <= 5 ? "eilig" : ""]; }
+    if (min === 1) { return ["noch 1 Minute", "eilig"]; }
+    if (min === 0) { return ["jetzt fertig", "eilig"]; }
+    return [Math.abs(min) + " Minuten drüber", "drueber"];
+  }
+
+  /* Nachricht an den Gast: fertiger WhatsApp-Text, ein Antippen genuegt. */
+  function gastMelden(bon, a) {
+    var tel = (bon.telefon || "").replace(/[^0-9+]/g, "");
+    if (tel.indexOf("00") === 0) { tel = "+" + tel.slice(2); }
+    if (tel.indexOf("0") === 0)  { tel = "+49" + tel.slice(1); }
+    var abholung = bon.art === "abholung";
+    var text = "Hallo" + (bon.name ? " " + bon.name.split(" ")[0] : "")
+      + ", deine Bestellung bei Flitzer Döner & Pizza ist angenommen. "
+      + (abholung ? "Du kannst sie ab etwa " : "Wir sind gegen ")
+      + uhrzeit(a.fertig)
+      + (abholung ? " Uhr abholen." : " Uhr bei dir.")
+      + " Bis dann!";
+    window.open("https://wa.me/" + tel.replace(/^\+/, "")
+                + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+  }
+
+  function zeitBlock(e, bon) {
+    var kennung = kennungVon(e);
+    var a = annahmen[kennung];
+    var box = el("div", "zeit");
+
+    if (!a) {
+      box.appendChild(el("p", "zeit__frage", "In wie vielen Minuten ist sie fertig?"));
+      var reihe = el("div", "zeit__knoepfe");
+      DAUERN.forEach(function (m) {
+        var k = el("button", "zeit__knopf", m);
+        k.type = "button";
+        k.addEventListener("click", function () {
+          annahmen[kennung] = { minuten: m, um: Date.now(),
+                                fertig: Date.now() + m * 60000 };
+          annahmenSichern();
+          zeichnen(letzteEintraege);
+        });
+        reihe.appendChild(k);
+      });
+      box.appendChild(reihe);
+      return box;
+    }
+
+    var stand = el("div", "zeit__stand");
+    stand.appendChild(el("span", null, (bon.art === "abholung"
+      ? "Abholung ab" : "Lieferung gegen")));
+    stand.appendChild(el("span", "zeit__uhr", uhrzeit(a.fertig) + " Uhr"));
+    var r = restText(a.fertig);
+    stand.appendChild(el("span", "zeit__rest" + (r[1] ? " zeit__rest--" + r[1] : ""), r[0]));
+
+    if (bon.telefon) {
+      var w = el("button", "knopf knopf--klein", "Gast Bescheid geben");
+      w.type = "button";
+      w.addEventListener("click", function () { gastMelden(bon, a); });
+      stand.appendChild(w);
+    }
+    var neu = el("button", "knopf knopf--zweit knopf--klein", "Zeit ändern");
+    neu.type = "button";
+    neu.addEventListener("click", function () {
+      delete annahmen[kennung];
+      annahmenSichern();
+      zeichnen(letzteEintraege);
+    });
+    stand.appendChild(neu);
+    box.appendChild(stand);
+    return box;
+  }
+
   function fallBauen(e, neu) {
     var b = e.bon || {};
-    var k = el("article", "fall" + (neu ? "" : " fall--alt"));
+    var a = annahmen[kennungVon(e)];
+    var k = el("article", "fall" + (neu ? "" : " fall--alt")
+                        + (a ? " fall--zu" : ""));
 
     var kopf = el("div", "fall__kopf");
     kopf.appendChild(el("h2", "fall__name", b.name || "Ohne Namen"));
@@ -171,17 +304,33 @@
       k.appendChild(el("p", "fall__opt", "Anmerkung: " + b.anmerkung));
     }
 
+    k.appendChild(zeitBlock(e, b));
+
     var fuss = el("div", "fall__fuss");
     fuss.appendChild(el("span", "fall__summe", euro(b.gesamt)));
     var dr = el("button", "knopf", "Bon drucken");
     dr.type = "button";
-    dr.addEventListener("click", function () { bonFenster(b); });
+    dr.addEventListener("click", function () { bonFenster(bonMitZeit(b, a)); });
     fuss.appendChild(dr);
     k.appendChild(fuss);
     return k;
   }
 
+  /* Die angenommene Zeit soll mit auf den Bon, damit in der Kueche
+     niemand nachfragen muss, wann der Beutel raus muss. */
+  function bonMitZeit(b, a) {
+    if (!a) { return b; }
+    var kopie = {};
+    Object.keys(b).forEach(function (s) { kopie[s] = b[s]; });
+    kopie.fertig_um = uhrzeit(a.fertig);
+    kopie.fertig_in = a.minuten + " Minuten";
+    return kopie;
+  }
+
+  var letzteEintraege = [];
+
   function zeichnen(eintraege) {
+    letzteEintraege = eintraege;
     var inhalt = document.getElementById("inhalt");
     inhalt.innerHTML = "";
     if (!eintraege.length) {
@@ -251,6 +400,13 @@
 
   /* --- Start -------------------------------------------------------- */
   function start() {
+    annahmenLaden();
+    /* Der Rueckwaertszaehler soll mitlaufen, auch wenn keine neue
+       Bestellung hereinkommt. */
+    window.setInterval(function () {
+      if (letzteEintraege.length) { zeichnen(letzteEintraege); }
+    }, 30000);
+
     adresse = (window.KARTE && window.KARTE.bestellserver
                && window.KARTE.bestellserver.adresse) || "";
     if (!adresse) {

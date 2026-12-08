@@ -84,7 +84,12 @@
     for (var i = 0; i < roh.length; i++) { bytes[i] = roh.charCodeAt(i); }
     return new TextDecoder("utf-8").decode(bytes);
   }
-  function euro(n) { return n.toFixed(2).replace(".", ",") + " €"; }
+  /* Mit (n || 0) statt n.toFixed: fehlt in einer Bestellung ein Betrag,
+     soll der Bon trotzdem vollstaendig drucken. Ohne diesen Schutz bricht
+     der Aufbau mitten in der Postenliste ab und es kommt ein halber Bon
+     aus dem Drucker - im Betrieb faellt das erst auf, wenn der Beutel
+     schon gepackt ist. */
+  function euro(n) { return (Number(n) || 0).toFixed(2).replace(".", ",") + " €"; }
   function el(tag, klasse, text) {
     var e = document.createElement(tag);
     if (klasse) { e.className = klasse; }
@@ -139,6 +144,19 @@
   s3.appendChild(el("span", null, euro(d.gesamt || 0)));
   bon.appendChild(s3);
   bon.appendChild(el("div", null, "Zahlung: " + (d.zahlung || "vor Ort")));
+
+  /* Die in der Kueche angetippte Zeit, gross und ueber den Kundendaten:
+     wer den Bon in der Hand hat, soll sie als Erstes sehen. */
+  if (d.fertig_um) {
+    bon.appendChild(document.createElement("hr"));
+    var fz = el("div", "block");
+    fz.appendChild(el("div", "gross",
+      (d.art === "abholung" ? "ABHOLUNG AB " : "FERTIG UM ") + d.fertig_um));
+    if (d.fertig_in) {
+      fz.appendChild(el("div", null, "angenommen mit " + d.fertig_in));
+    }
+    bon.appendChild(fz);
+  }
 
   bon.appendChild(document.createElement("hr"));
   var kunde = el("div", "block");

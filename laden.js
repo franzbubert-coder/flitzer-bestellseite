@@ -347,7 +347,11 @@
   function korbZeichnen() {
     var anzahl = korb.reduce(function (s, z) { return s + z.menge; }, 0);
     var zwischen = korb.reduce(function (s, z) { return s + z.einzel * z.menge; }, 0);
-    var zone = K.lieferzonen[zoneIndex];
+    /* Solange die Adresse fehlt, steht die Zone nicht fest. Dann darf hier
+       keine Gebuehr stehen, auch keine Null - der Gast soll am Ende nicht
+       ueberrascht werden. */
+    var offen = !zoneSicher && !istAbholung();
+    var zone = offen ? null : K.lieferzonen[zoneIndex];
     var liefer = zone ? zone.liefergebuehr : 0;
 
     document.getElementById("korbleiste").hidden = anzahl === 0;
@@ -397,12 +401,20 @@
 
     document.getElementById("sumZwischen").textContent = euro(zwischen);
     document.getElementById("sumLiefer").textContent =
-      liefer === 0 ? "kostenlos" : euro(liefer);
-    document.getElementById("sumGesamt").textContent = euro(zwischen + liefer);
+      offen ? "nach Adresse" : (liefer === 0 ? "kostenlos" : euro(liefer));
+    document.getElementById("sumGesamt").textContent =
+      offen ? euro(zwischen) + " + Lieferung" : euro(zwischen + liefer);
 
     var hinweis = document.getElementById("korbHinweis");
     var kasse = document.getElementById("zurKasse");
-    if (zone && zwischen < zone.mindestbestellwert) {
+    if (offen) {
+      hinweis.className = "hinweis";
+      hinweis.textContent = korb.length
+        ? "Die Liefergebühr rechnen wir im nächsten Schritt aus deiner Adresse aus."
+        : "";
+      kasse.disabled = korb.length === 0;
+      kasse.style.opacity = korb.length ? "1" : "0.5";
+    } else if (zone && zwischen < zone.mindestbestellwert) {
       var fehlt = zone.mindestbestellwert - zwischen;
       hinweis.className = "hinweis hinweis--warn";
       hinweis.textContent = "Für diese Entfernung liegt der Mindestbestellwert bei "
@@ -417,14 +429,226 @@
     }
   }
 
-  /* ------------------------------------------------- Zonen */
+  /* ------------------------------------------------- Zonen
+     Der Kunde wollte das ausdruecklich: "dass die Lieferkosten automatisch
+     berechnet werden, nicht dass der Kunde selber aussuchen muss, wie weit
+     er weg wohnt" (Wunsch vom 08.12.).
+
+     Die Zone kommt aus der Adresse, die der Gast ohnehin eingibt. Das
+     Verzeichnis dazu liegt in der Karte und wird im Browser durchsucht -
+     bewusst OHNE Anfrage an einen Kartendienst: sonst ginge die Adresse
+     jedes Gastes an ein fremdes Unternehmen, und das muesste in der
+     Datenschutzerklaerung stehen. So verlaesst die Adresse das Geraet
+     erst, wenn der Gast die Bestellung selbst abschickt.
+
+     Ist eine Strasse nicht im Verzeichnis oder gibt es sie in mehreren
+     Stadtteilen mit verschiedenen Zonen, fragt die Seite nach dem
+     Stadtteil. Das ist eine Frage, die jeder beantworten kann - anders
+     als die nach der eigenen Entfernung in Kilometern. */
+
+  var zoneSicher = false;     // steht die Zone fest?
+  var zoneOrt = "";           // Stadtteil, aus dem sie kommt
+
+  /* "Hauptstraße", "Hauptstr.", "Haupt Strasse" sollen dasselbe treffen. */
+  function strSchluessel(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/[0-9]/g, " ")                      // Hausnummer weg
+      .replace(/stra(ss|s)e\b/g, "str")
+      .replace(/str\./g, "str")
+      .replace(/[^a-z]/g, "");
+  }
+
+  /* Nur Stadtteile, in die wirklich geliefert wird. Zone -1 heisst
+     "zu weit" - die stehen trotzdem in der Karte, damit die Seite einem
+     Gast von dort eine klare Antwort geben kann statt einer falschen
+     Gebuehr. */
+  function orte() {
+    return ((K.lieferorte && K.lieferorte.stadtteile) || [])
+      .filter(function (o) { return o.zone >= 0; });
+  }
+  function orteAlle() { return (K.lieferorte && K.lieferorte.stadtteile) || []; }
+
+  /* Die Zone der gerade gewaehlten Option. */
+  function gewaehlteZone(auswahl) {
+    var o = auswahl.options[auswahl.selectedIndex];
+    return o ? parseInt(o.getAttribute("data-zone"), 10) : -1;
+  }
+
+  function zuWeitText() {
+    return "Zu dieser Adresse liefern wir leider nicht — sie liegt außerhalb "
+         + "unseres Liefergebiets. Abholen geht natürlich immer, oder ruf uns "
+         + "kurz an: <b>" + K.betrieb.telefon + "</b>.";
+  }
+
+  /* Zonen zu einer Strasse: ein Eintrag je Stadtteil, in dem es sie gibt. */
+  function zonenZurStrasse(strasse) {
+    var verz = (K.lieferorte && K.lieferorte.strassen) || {};
+    var treffer = verz[strSchluessel(strasse)];
+    if (!treffer) { return null; }
+    return (typeof treffer === "number") ? [treffer] : treffer;
+  }
+
+  function plzBekannt(plz) {
+    return orte().some(function (o) { return o.plz === String(plz).trim(); });
+  }
+
+  /* Eine PLZ kann beides enthalten: 38446 reicht von Hellwinkel (0,8 km)
+     bis Neindorf (14,4 km). Darum darf die PLZ allein nie ablehnen - sie
+     grenzt nur die Stadtteile ein, nach denen gefragt wird. */
+  function stadtteileZurPlz(plz) {
+    return orteAlle().filter(function (o) { return o.plz === String(plz).trim(); });
+  }
+
+  /* Setzt zoneIndex aus den Adressfeldern und sagt, was zu tun ist. */
+  /* Jede Zonenaenderung wirkt auf beide Summen - Warenkorb und Kasse. */
+  function summenNeu() { korbZeichnen(); kasseRechnen(); }
+
+  function zoneAusAdresse() {
+    var feldS = document.getElementById("fStrasse");
+    var feldP = document.getElementById("fPlz");
+    var feldT = document.getElementById("fStadtteil");
+    var kasten = document.getElementById("stadtteilFeld");
+    var zeile = document.getElementById("entfernungZeile");
+    if (!feldS || !zeile) { return; }
+
+    var strasse = feldS.value.trim();
+    var plz = feldP.value.trim();
+
+    function sagen(text, warn) {
+      zeile.hidden = false;
+      zeile.className = "entfernung" + (warn ? " entfernung--warn" : "");
+      zeile.innerHTML = text;
+    }
+    function stadtteileAnbieten(liste, grund) {
+      kasten.hidden = false;
+      /* Auswahl nur neu aufbauen, wenn sich die Liste geaendert hat -
+         sonst springt sie dem Gast beim Tippen unter den Fingern weg. */
+      var kennung = liste.map(function (o) { return o.name; }).join("|");
+      if (feldT.getAttribute("data-liste") !== kennung) {
+        feldT.setAttribute("data-liste", kennung);
+        feldT.innerHTML = "";
+        var leer = document.createElement("option");
+        leer.value = ""; leer.textContent = "Bitte auswählen";
+        feldT.appendChild(leer);
+        liste.forEach(function (o) {
+          var opt = document.createElement("option");
+          /* Der Name ist der Wert, nicht die Zone: mehrere Stadtteile
+             teilen sich eine Zone, und bei gleichem Wert trifft ein
+             spaeteres select.value immer die erste Option - dann stuende
+             im Bon ein anderer Stadtteil als der gewaehlte. */
+          opt.value = o.name;
+          opt.setAttribute("data-zone", String(o.zone));
+          opt.textContent = o.name;
+          feldT.appendChild(opt);
+        });
+      }
+      if (feldT.value === "") {
+        zoneSicher = false;
+        sagen(grund, false);
+      } else if (gewaehlteZone(feldT) < 0) {
+        zoneSicher = false;
+        sagen(zuWeitText(), true);
+      } else {
+        zoneIndex = gewaehlteZone(feldT);
+        zoneSicher = true;
+        zoneOrt = feldT.value;
+        zeigeGebuehr();
+      }
+    }
+
+    if (istAbholung()) {
+      kasten.hidden = true; zeile.hidden = true;
+      zoneSicher = true; summenNeu(); return;
+    }
+
+    if (strasse.length < 3 && !plz) {
+      kasten.hidden = true; zeile.hidden = true;
+      zoneSicher = false; summenNeu(); return;
+    }
+
+    var vollePlz = /^[0-9]{5}$/.test(plz);
+
+    /* Eine PLZ, die in unserer Liste gar nicht vorkommt, ist sicher zu
+       weit weg - da brauchen wir keine Stadtteilfrage mehr. */
+    if (vollePlz && !stadtteileZurPlz(plz).length) {
+      kasten.hidden = true;
+      zoneSicher = false;
+      sagen(zuWeitText(), true);
+      summenNeu(); return;
+    }
+
+    var kandidaten = zonenZurStrasse(strasse);
+
+    /* Strasse im Verzeichnis und eindeutig: fertig, keine Rueckfrage. */
+    if (kandidaten && kandidaten.length === 1) {
+      kasten.hidden = true;
+      if (kandidaten[0] < 0) {
+        zoneSicher = false;
+        sagen(zuWeitText(), true);
+      } else {
+        zoneIndex = kandidaten[0];
+        zoneSicher = true;
+        zoneOrt = "";
+        zeigeGebuehr();
+      }
+      summenNeu(); return;
+    }
+
+    /* Sonst: Stadtteile zeigen, auf die PLZ eingegrenzt. */
+    var liste = vollePlz ? stadtteileZurPlz(plz) : orteAlle();
+    if (kandidaten) {
+      var enger = liste.filter(function (o) {
+        return kandidaten.indexOf(o.zone) !== -1;
+      });
+      if (enger.length) { liste = enger; }
+    }
+
+    if (!liste.length) {
+      kasten.hidden = true; zeile.hidden = true;
+      zoneSicher = false; summenNeu(); return;
+    }
+
+    /* Bleibt nur eine Zone uebrig, ist auch das eindeutig. */
+    var nurEine = liste.every(function (o) { return o.zone === liste[0].zone; });
+    if (nurEine) {
+      kasten.hidden = true;
+      if (liste[0].zone < 0) {
+        zoneSicher = false;
+        sagen(zuWeitText(), true);
+      } else {
+        zoneIndex = liste[0].zone;
+        zoneSicher = true;
+        zoneOrt = (liste.length === 1) ? liste[0].name : "";
+        zeigeGebuehr();
+      }
+      summenNeu(); return;
+    }
+
+    liste = liste.slice().sort(function (a, b) { return a.km - b.km; });
+    stadtteileAnbieten(liste, kandidaten
+      ? "Diese Straße gibt es bei uns mehrfach — sag uns kurz den Stadtteil."
+      : "Sag uns kurz den Stadtteil, dann rechnen wir die Liefergebühr aus.");
+    summenNeu();
+  }
+
+  function zeigeGebuehr() {
+    var zeile = document.getElementById("entfernungZeile");
+    var z = K.lieferzonen[zoneIndex];
+    if (!z) { zeile.hidden = true; return; }
+    zeile.hidden = false;
+    zeile.className = "entfernung";
+    zeile.innerHTML = "Liefergebühr für deine Adresse: <b>"
+      + (z.liefergebuehr === 0 ? "kostenlos" : euro(z.liefergebuehr))
+      + "</b> · Mindestbestellwert " + euro(z.mindestbestellwert) + ".";
+  }
+
   function zonenBauen() {
     var tabelle = document.getElementById("zonenTabelle");
-    var wahl = document.getElementById("zonenWahl");
     tabelle.innerHTML = "";
-    wahl.innerHTML = "";
 
-    K.lieferzonen.forEach(function (z, i) {
+    K.lieferzonen.forEach(function (z) {
       var tr = document.createElement("tr");
       var td1 = document.createElement("td");
       td1.textContent = z.von_km + " – " + z.bis_km + " km";
@@ -438,18 +662,37 @@
       }
       tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
       tabelle.appendChild(tr);
-
-      var opt = document.createElement("option");
-      opt.value = String(i);
-      opt.textContent = z.von_km + " – " + z.bis_km + " km · ab " + euro(z.mindestbestellwert)
-        + " · " + (z.liefergebuehr === 0 ? "kostenlos" : euro(z.liefergebuehr));
-      wahl.appendChild(opt);
     });
 
-    wahl.addEventListener("change", function () {
-      zoneIndex = parseInt(wahl.value, 10) || 0;
-      korbZeichnen();
+    ["fStrasse", "fPlz", "fOrt"].forEach(function (id) {
+      var f = document.getElementById(id);
+      if (f) { f.addEventListener("input", zoneAusAdresse); }
     });
+    var st = document.getElementById("fStadtteil");
+    if (st) {
+      st.addEventListener("change", function () {
+        var zeile = document.getElementById("entfernungZeile");
+        if (st.value === "") {
+          zoneSicher = false;
+          zeile.hidden = true;
+        } else if (gewaehlteZone(st) < 0) {
+          /* Ein Stadtteil ausserhalb des Gebiets - etwa Almke oder
+             Neindorf, die zur Wolfsburger PLZ 38446 gehoeren, aber ueber
+             14 km entfernt liegen. Hier muss eine klare Absage stehen,
+             keine Gebuehr. */
+          zoneSicher = false;
+          zeile.hidden = false;
+          zeile.className = "entfernung entfernung--warn";
+          zeile.innerHTML = zuWeitText();
+        } else {
+          zoneIndex = gewaehlteZone(st);
+          zoneSicher = true;
+          zoneOrt = st.value;
+          zeigeGebuehr();
+        }
+        summenNeu();
+      });
+    }
   }
 
   /* ------------------------------------------------- Kennzeichnung */
@@ -532,19 +775,33 @@
   function kasseRechnen() {
     var zwischen = korb.reduce(function (s, z) { return s + z.einzel * z.menge; }, 0);
     var abholung = istAbholung();
-    var zone = K.lieferzonen[zoneIndex];
+    var offen = !abholung && !zoneSicher;
+    var zone = offen ? null : K.lieferzonen[zoneIndex];
     var liefer = abholung ? 0 : (zone ? zone.liefergebuehr : 0);
     var mindest = abholung ? 0 : (zone ? zone.mindestbestellwert : 0);
 
     document.getElementById("kZwischen").textContent = euro(zwischen);
     document.getElementById("kLieferLabel").textContent =
       abholung ? "Abholung" : "Lieferung";
-    document.getElementById("kLiefer").textContent =
-      liefer === 0 ? (abholung ? "—" : "kostenlos") : euro(liefer);
-    document.getElementById("kGesamt").textContent = euro(zwischen + liefer);
+    document.getElementById("kLiefer").textContent = abholung ? "—"
+      : (offen ? "nach Adresse" : (liefer === 0 ? "kostenlos" : euro(liefer)));
+    document.getElementById("kGesamt").textContent =
+      offen ? euro(zwischen) + " + Lieferung" : euro(zwischen + liefer);
 
     var hinweis = document.getElementById("kasseHinweis");
     var knopf = document.getElementById("bestellAbsenden");
+
+    /* Ohne feststehende Zone darf nichts abgeschickt werden - sonst
+       stuende auf dem Bon eine Gebuehr, die niemand geprueft hat. */
+    if (offen) {
+      hinweis.className = "hinweis";
+      hinweis.textContent = "Trag deine Adresse ein, dann rechnen wir die "
+        + "Liefergebühr aus.";
+      knopf.disabled = true;
+      knopf.style.opacity = "0.5";
+      return false;
+    }
+
     if (!abholung && zwischen < mindest) {
       hinweis.className = "hinweis hinweis--warn";
       hinweis.textContent = "Für deine Entfernung liegt der Mindestbestellwert bei "
@@ -569,6 +826,7 @@
     ["fStrasse", "fPlz", "fOrt"].forEach(function (id) {
       document.getElementById(id).required = !ab;
     });
+    zoneAusAdresse();
     kasseRechnen();
   }
 
@@ -623,7 +881,8 @@
       t.push("Adresse: " + document.getElementById("fStrasse").value.trim()
              + ", " + document.getElementById("fPlz").value.trim()
              + " " + document.getElementById("fOrt").value.trim());
-      if (zone) { t.push("Entfernung laut Auswahl: " + zone.von_km + "-" + zone.bis_km + " km"); }
+      if (zone) { t.push("Entfernung: " + zone.von_km + "-" + zone.bis_km + " km"
+                         + (zoneOrt ? " (" + zoneOrt + ")" : "")); }
     }
     t.push("Wann: " + (zeitart === "spaeter" && uhr ? "um " + uhr + " Uhr"
                                                     : "so schnell wie möglich"));
@@ -671,7 +930,9 @@
       adresse: abholung ? "" : (document.getElementById("fStrasse").value.trim()
                + ", " + document.getElementById("fPlz").value.trim()
                + " " + document.getElementById("fOrt").value.trim()),
-      zone: (abholung || !zone) ? "" : zone.von_km + "-" + zone.bis_km + " km",
+      zone: (abholung || !zone) ? ""
+            : zone.von_km + "-" + zone.bis_km + " km"
+              + (zoneOrt ? " (" + zoneOrt + ")" : ""),
       anmerkung: document.getElementById("fHinweis").value.trim()
     };
   }
@@ -755,11 +1016,77 @@
       }
       if (!kasseRechnen()) { return; }
       var text = bestelltextBauen();
+      datenMerken();
       anDenLadenMelden();
       var ziel = "https://wa.me/" + K.betrieb.whatsapp
                + "?text=" + encodeURIComponent(text);
       window.open(ziel, "_blank", "noopener");
     });
+  }
+
+  /* ------------------------------------------------- Daten merken
+     Wunsch des Kunden, mehrfach genannt: "dass die Leute sich registrieren,
+     dass die Daten gespeichert sind, nicht dass jeder bei jeder Bestellung
+     alles neu eingibt" (Wunsch vom 07.12. und 08.12.).
+
+     Bewusst OHNE Konto, ohne Passwort, ohne Server: Name, Telefon und
+     Adresse bleiben im Browser des Gastes. Fuer ihn fuehlt es sich an wie
+     ein Konto - er tippt nie wieder etwas ein -, aber es gibt keine
+     Zugangsdaten, die verloren gehen koennen, und im Laden liegen keine
+     Kundendaten, die geschuetzt werden muessten. */
+  var MERK_SCHLUESSEL = "flitzer.gast.v1";
+  var MERK_FELDER = ["fName", "fTel", "fStrasse", "fPlz", "fOrt"];
+
+  function merkKasten() { return document.getElementById("fMerken"); }
+
+  function datenMerken() {
+    var k = merkKasten();
+    if (!k || !k.checked) { datenVergessen(); return; }
+    try {
+      var daten = {};
+      MERK_FELDER.forEach(function (id) {
+        var e = document.getElementById(id);
+        daten[id] = e ? e.value.trim() : "";
+      });
+      /* Auch den Stadtteil merken. Sonst muesste der Gast ihn bei jeder
+         Bestellung neu waehlen - genau das, was er sich sparen wollte. */
+      daten.stadtteil = zoneOrt;
+      window.localStorage.setItem(MERK_SCHLUESSEL, JSON.stringify(daten));
+    } catch (e) { /* Privater Modus, voller Speicher: dann eben nicht. */ }
+  }
+
+  function datenHolen() {
+    try {
+      var roh = window.localStorage.getItem(MERK_SCHLUESSEL);
+      if (!roh) { return; }
+      var daten = JSON.parse(roh);
+      var etwas = false;
+      MERK_FELDER.forEach(function (id) {
+        var e = document.getElementById(id);
+        if (e && daten[id]) { e.value = daten[id]; etwas = true; }
+      });
+      var zeile = document.getElementById("merkZeile");
+      if (etwas && zeile) { zeile.hidden = false; }
+
+      /* Erst die Adressfelder auswerten - dabei baut sich die
+         Stadtteilliste auf -, dann den gemerkten Stadtteil setzen. */
+      if (etwas) {
+        zoneAusAdresse();
+        if (daten.stadtteil) {
+          var st = document.getElementById("fStadtteil");
+          if (st) {
+            st.value = daten.stadtteil;
+            if (st.value === daten.stadtteil) {
+              st.dispatchEvent(new Event("change"));
+            }
+          }
+        }
+      }
+    } catch (e) { /* Kaputter Eintrag: lieber leeres Formular als Absturz. */ }
+  }
+
+  function datenVergessen() {
+    try { window.localStorage.removeItem(MERK_SCHLUESSEL); } catch (e) { }
   }
 
   /* ------------------------------------------------- Fenster */
@@ -793,6 +1120,29 @@
 
     kasseVerdrahten();
     sucheVerdrahten();
+    datenHolen();
+
+    var vergessen = document.getElementById("fVergessen");
+    if (vergessen) {
+      vergessen.addEventListener("click", function () {
+        datenVergessen();
+        MERK_FELDER.forEach(function (id) {
+          var e = document.getElementById(id);
+          // Der Ort steht als Vorgabe im Formular und bleibt stehen.
+          if (e && id !== "fOrt") { e.value = ""; }
+        });
+        var k = merkKasten();
+        if (k) { k.checked = false; }
+        document.getElementById("merkZeile").hidden = true;
+        /* Mit der Adresse faellt auch die Zone weg - sonst bliebe eine
+           Liefergebuehr stehen, zu der keine Adresse mehr gehoert. */
+        var st = document.getElementById("fStadtteil");
+        if (st) { st.value = ""; }
+        zoneSicher = false;
+        zoneOrt = "";
+        zoneAusAdresse();
+      });
+    }
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { fensterZu("schub"); fensterZu("wahl"); }

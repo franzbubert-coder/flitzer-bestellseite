@@ -10,7 +10,7 @@ window.KARTE = {
   "whatsapp": "491739319506",
   "oeffnungszeiten": "So – Do 11:00 – 21:00 Uhr · Fr + Sa 11:00 – 22:00 Uhr",
   "lieferzeiten": "Täglich 12:00 – 21:00 Uhr",
-  "versprechen": "Frisch gebackenes Fladenbrot zu jedem Döner",
+  "versprechen": "Frisch gebackenes Dönerbrot zu jedem Döner",
   "oeffnungszeiten_kurz": "So–Do 11–21 · Fr+Sa 11–22 Uhr",
   "oeffnungszeiten_tage": [
    {
@@ -97,13 +97,14 @@ window.KARTE = {
  ],
  "fleisch_zur_auswahl": [
   "Kalbfleisch",
-  "Hähnchen"
+  "Hähnchen",
+  "Gemischt"
  ],
  "kategorien": [
   {
    "schluessel": "doener",
    "name": "Döner",
-   "hinweis": "Jede Döner Tasche wird mit frisch gebackenem Fladenbrot zubereitet.",
+   "hinweis": "Jede Döner Tasche wird mit frisch gebackenem Dönerbrot zubereitet.",
    "artikel": [
     {
      "nr": "25",
@@ -119,6 +120,40 @@ window.KARTE = {
      "fleischwahl": true,
      "saucenwahl": true,
      "bild": "doener-tasche"
+    },
+    {
+     "nr": "25a",
+     "name": "Mega Dönertasche",
+     "beschreibung": "Die große Tasche mit Fleisch, Salat und Sauce",
+     "preis": 8.0,
+     "kz": [
+      1,
+      4,
+      8,
+      10
+     ],
+     "fleischwahl": true,
+     "saucenwahl": true,
+     "bild": "doener-tasche"
+    },
+    {
+     "nr": "25b",
+     "name": "Döner überbacken",
+     "beschreibung": "Mit cremiger Sahne-Tomaten-Käsesauce überbacken. Dazu kleiner Salat oder Pommes",
+     "preis": 11.5,
+     "kz": [
+      1,
+      4,
+      8,
+      10
+     ],
+     "fleischwahl": true,
+     "saucenwahl": true,
+     "beilagenwahl": [
+      "Kleiner Salat",
+      "Pommes"
+     ],
+     "bild": "doenerteller"
     },
     {
      "nr": "26",
@@ -190,6 +225,55 @@ window.KARTE = {
     }
    ],
    "bild": "doener-spiess"
+  },
+  {
+   "schluessel": "bowls",
+   "name": "Bowls",
+   "hinweis": "Jede Bowl 9,90 €. Sauce frei wählbar wie beim Döner.",
+   "bild": null,
+   "artikel": [
+    {
+     "nr": "29a",
+     "name": "Chili-Cheese Bowl",
+     "beschreibung": "Pommes mit Dönerfleisch und Chili-Cheese-Sauce",
+     "preis": 9.9,
+     "kz": [
+      1,
+      4,
+      8,
+      9
+     ],
+     "fleischwahl": true,
+     "saucenwahl": true
+    },
+    {
+     "nr": "29b",
+     "name": "Currywurst Bowl",
+     "beschreibung": "Currywurst auf Pommes, dazu deine Lieblingssauce",
+     "preis": 9.9,
+     "kz": [
+      5,
+      7,
+      8,
+      10
+     ],
+     "saucenwahl": true
+    },
+    {
+     "nr": "29c",
+     "name": "Schnitzel Bowl",
+     "beschreibung": "Saftiges Hähnchenschnitzel auf Pommes, dazu deine Lieblingssauce",
+     "preis": 9.9,
+     "kz": [
+      1,
+      2,
+      4,
+      8,
+      9
+     ],
+     "saucenwahl": true
+    }
+   ]
   },
   {
    "schluessel": "lahmacun",
@@ -870,19 +954,33 @@ window.KARTE = {
   {
    "schluessel": "saucen",
    "name": "Saucen zum Dippen",
-   "hinweis": "Mit hausgemachtem Fladenbrot.",
+   "hinweis": "Mit hausgemachtem Dönerbrot.",
    "artikel": [
     {
      "nr": "46",
      "name": "Tzatziki",
-     "beschreibung": "Mit hausgemachtem Fladenbrot",
+     "beschreibung": "Mit hausgemachtem Dönerbrot",
      "preis": 4.0,
      "bild": "sauce-scharf"
     },
     {
      "nr": "47",
      "name": "Scharfe Sauce (Ezme)",
-     "beschreibung": "Mit hausgemachtem Fladenbrot",
+     "beschreibung": "Mit hausgemachtem Dönerbrot",
+     "preis": 4.0,
+     "bild": "sauce-scharf"
+    },
+    {
+     "nr": "48",
+     "name": "Currysauce",
+     "beschreibung": "Mit hausgemachtem Dönerbrot",
+     "preis": 4.0,
+     "bild": "sauce-scharf"
+    },
+    {
+     "nr": "49",
+     "name": "Cocktailsauce",
+     "beschreibung": "Mit hausgemachtem Dönerbrot",
      "preis": 4.0,
      "bild": "sauce-scharf"
     }
@@ -1013,5 +1111,423 @@ window.KARTE = {
  },
  "bestellserver": {
   "adresse": ""
+ },
+ "lieferorte": {
+  "stadtteile": [
+   {
+    "name": "Hellwinkel",
+    "ort": "Wolfsburg",
+    "plz": "38446",
+    "zone": 0,
+    "km": 0.81
+   },
+   {
+    "name": "Schillerteich",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 0,
+    "km": 1.38
+   },
+   {
+    "name": "Rothenfelde",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 0,
+    "km": 1.82
+   },
+   {
+    "name": "Steimker Berg",
+    "ort": "Wolfsburg",
+    "plz": "38446",
+    "zone": 0,
+    "km": 1.92
+   },
+   {
+    "name": "Hesslingen",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 1,
+    "km": 2.37
+   },
+   {
+    "name": "Stadtmitte",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 1,
+    "km": 2.86
+   },
+   {
+    "name": "Köhlerberg",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 1,
+    "km": 2.95
+   },
+   {
+    "name": "Reislingen",
+    "ort": "Wolfsburg",
+    "plz": "38446",
+    "zone": 1,
+    "km": 3.25
+   },
+   {
+    "name": "Hohenstein",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 1,
+    "km": 3.43
+   },
+   {
+    "name": "Nordstadt",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 1,
+    "km": 3.44
+   },
+   {
+    "name": "Alt-Wolfsburg",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 1,
+    "km": 3.83
+   },
+   {
+    "name": "Rothehof",
+    "ort": "Wolfsburg",
+    "plz": "38444",
+    "zone": 1,
+    "km": 3.84
+   },
+   {
+    "name": "Rabenberg",
+    "ort": "Wolfsburg",
+    "plz": "38444",
+    "zone": 1,
+    "km": 4.11
+   },
+   {
+    "name": "Klieversberg",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 1,
+    "km": 4.16
+   },
+   {
+    "name": "Teichbreite",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 1,
+    "km": 4.34
+   },
+   {
+    "name": "Kästorf",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 1,
+    "km": 4.48
+   },
+   {
+    "name": "Tiergartenbreite",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 1,
+    "km": 4.57
+   },
+   {
+    "name": "Eichelkamp",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 1,
+    "km": 4.68
+   },
+   {
+    "name": "Sandkamp",
+    "ort": "Wolfsburg",
+    "plz": "38442",
+    "zone": 1,
+    "km": 4.84
+   },
+   {
+    "name": "Wohltberg",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 1,
+    "km": 4.93
+   },
+   {
+    "name": "Neuhaus",
+    "ort": "Wolfsburg",
+    "plz": "38446",
+    "zone": 1,
+    "km": 5.0
+   },
+   {
+    "name": "Laagberg",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 2,
+    "km": 5.24
+   },
+   {
+    "name": "Kreuzheide",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 2,
+    "km": 5.5
+   },
+   {
+    "name": "Hageberg",
+    "ort": "Wolfsburg",
+    "plz": "38440",
+    "zone": 2,
+    "km": 5.62
+   },
+   {
+    "name": "Vorsfelde",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 2,
+    "km": 5.74
+   },
+   {
+    "name": "Nordsteimke",
+    "ort": "Wolfsburg",
+    "plz": "38446",
+    "zone": 2,
+    "km": 6.21
+   },
+   {
+    "name": "Warmenau",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 2,
+    "km": 7.1
+   },
+   {
+    "name": "Detmerode",
+    "ort": "Wolfsburg",
+    "plz": "38444",
+    "zone": 2,
+    "km": 7.14
+   },
+   {
+    "name": "Hehlingen",
+    "ort": "Wolfsburg",
+    "plz": "38446",
+    "zone": 2,
+    "km": 7.41
+   },
+   {
+    "name": "Fallersleben",
+    "ort": "Wolfsburg",
+    "plz": "38442",
+    "zone": 2,
+    "km": 7.49
+   },
+   {
+    "name": "Westhagen",
+    "ort": "Wolfsburg",
+    "plz": "38444",
+    "zone": 2,
+    "km": 7.58
+   },
+   {
+    "name": "Mörse",
+    "ort": "Wolfsburg",
+    "plz": "38442",
+    "zone": 3,
+    "km": 8.09
+   },
+   {
+    "name": "Brackstedt",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 3,
+    "km": 8.31
+   },
+   {
+    "name": "Tappenbeck",
+    "ort": "Tappenbeck",
+    "plz": "38479",
+    "zone": 3,
+    "km": 8.8
+   },
+   {
+    "name": "Weyhausen",
+    "ort": "Weyhausen",
+    "plz": "38554",
+    "zone": 3,
+    "km": 9.01
+   },
+   {
+    "name": "Velstove",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 3,
+    "km": 9.02
+   },
+   {
+    "name": "Wendschott",
+    "ort": "Wolfsburg",
+    "plz": "38448",
+    "zone": 3,
+    "km": 9.18
+   },
+   {
+    "name": "Sülfeld",
+    "ort": "Wolfsburg",
+    "plz": "38442",
+    "zone": 3,
+    "km": 9.54
+   },
+   {
+    "name": "Ehmen",
+    "ort": "Wolfsburg",
+    "plz": "38442",
+    "zone": 4,
+    "km": 10.31
+   },
+   {
+    "name": "Barnstorf",
+    "ort": "Wolfsburg",
+    "plz": "38446",
+    "zone": 4,
+    "km": 10.34
+   },
+   {
+    "name": "Brechtorf",
+    "ort": "Brechtorf",
+    "plz": "38471",
+    "zone": 4,
+    "km": 10.79
+   },
+   {
+    "name": "Jembke",
+    "ort": "Jembke",
+    "plz": "38477",
+    "zone": 4,
+    "km": 10.94
+   },
+   {
+    "name": "Hattorf",
+    "ort": "Wolfsburg",
+    "plz": "38444",
+    "zone": 4,
+    "km": 11.5
+   },
+   {
+    "name": "Rühen",
+    "ort": "Rühen",
+    "plz": "38471",
+    "zone": 4,
+    "km": 11.66
+   },
+   {
+    "name": "Grafhorst",
+    "ort": "Grafhorst",
+    "plz": "38462",
+    "zone": 4,
+    "km": 11.75
+   },
+   {
+    "name": "Osloß",
+    "ort": "Osloß",
+    "plz": "38557",
+    "zone": 4,
+    "km": 11.79
+   },
+   {
+    "name": "Velpke",
+    "ort": "Velpke",
+    "plz": "38458",
+    "zone": -1,
+    "km": 12.09
+   },
+   {
+    "name": "Almke",
+    "ort": "Wolfsburg",
+    "plz": "38446",
+    "zone": -1,
+    "km": 12.42
+   },
+   {
+    "name": "Flechtorf",
+    "ort": "Flechtorf",
+    "plz": "38165",
+    "zone": -1,
+    "km": 12.46
+   },
+   {
+    "name": "Groß Twülpstedt",
+    "ort": "Groß Twülpstedt",
+    "plz": "38464",
+    "zone": -1,
+    "km": 12.53
+   },
+   {
+    "name": "Heiligendorf",
+    "ort": "Wolfsburg",
+    "plz": "38444",
+    "zone": -1,
+    "km": 13.32
+   },
+   {
+    "name": "Bokensdorf",
+    "ort": "Bokensdorf",
+    "plz": "38556",
+    "zone": -1,
+    "km": 13.64
+   },
+   {
+    "name": "Barwedel",
+    "ort": "Barwedel",
+    "plz": "38476",
+    "zone": -1,
+    "km": 14.03
+   },
+   {
+    "name": "Neindorf",
+    "ort": "Wolfsburg",
+    "plz": "38446",
+    "zone": -1,
+    "km": 14.39
+   },
+   {
+    "name": "Calberlah",
+    "ort": "Calberlah",
+    "plz": "38547",
+    "zone": -1,
+    "km": 14.77
+   },
+   {
+    "name": "Lehre",
+    "ort": "Lehre",
+    "plz": "38165",
+    "zone": -1,
+    "km": 16.06
+   },
+   {
+    "name": "Danndorf",
+    "ort": "Danndorf",
+    "plz": "38461",
+    "zone": -1,
+    "km": 16.64
+   },
+   {
+    "name": "Parsau",
+    "ort": "Parsau",
+    "plz": "38470",
+    "zone": -1,
+    "km": 17.18
+   },
+   {
+    "name": "Beienrode",
+    "ort": "Beienrode",
+    "plz": "38154",
+    "zone": -1,
+    "km": 20.49
+   }
+  ],
+  "strassen": {}
  }
 };

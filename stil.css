@@ -634,6 +634,52 @@ a { color: var(--flamme); }
 .feldpaar { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
 .feldpaar .feld { margin-bottom: 12px; }
 
+/* Daten merken: Kaestchen im Bestellformular. Der Gast soll auf einen
+   Blick sehen, dass nichts an den Laden uebertragen wird - sonst wirkt
+   "merken" wie ein Konto, das er nicht anlegen wollte. */
+.merken {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 2px 0 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.merken input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--gold); }
+.merken small { display: block; font-size: 12px; color: var(--sand-mat); margin-top: 2px; }
+
+.merkzeile {
+  font-size: 13px;
+  color: var(--sand-mat);
+  margin: 0 0 4px;
+}
+.merkzeile__loeschen {
+  background: none;
+  border: none;
+  padding: 0 0 0 4px;
+  font: inherit;
+  color: var(--gold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Die Zeile unter der Adresse, die sagt, was die Lieferung kostet.
+   Sie ersetzt die alte Frage "Wie weit wohnst du von uns weg?" - der
+   Gast soll seine Entfernung nicht schaetzen muessen. */
+.entfernung {
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--kohle-2);
+  border-left: 3px solid var(--gold);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--sand);
+}
+.entfernung b { color: var(--gold); }
+.entfernung--warn { border-left-color: var(--glut); }
+.entfernung--warn b { color: var(--glut); }
+
 .zahlhinweis {
   background: var(--kohle-2);
   border-left: 3px solid var(--gold);

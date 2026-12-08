@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Flitzer Döner &amp; Pizza – Wolfsburg | Online bestellen</title>
-<meta name="description" content="Döner, Pizza, Burger und mehr in Wolfsburg. Frisch gebackenes Fladenbrot zu jedem Döner. Online bestellen und liefern lassen oder abholen.">
+<meta name="description" content="Döner, Pizza, Burger und mehr in Wolfsburg. Frisch gebackenes Dönerbrot zu jedem Döner. Online bestellen und liefern lassen oder abholen.">
 <meta name="theme-color" content="#12100e">
 
 <link rel="icon" href="bilder/symbol-32.png" sizes="32x32">
@@ -15,14 +15,14 @@
 <meta property="og:type" content="restaurant">
 <meta property="og:site_name" content="Flitzer Döner &amp; Pizza">
 <meta property="og:title" content="Flitzer Döner &amp; Pizza – Wolfsburg">
-<meta property="og:description" content="Döner, Pizza, Burger und mehr. Frisch gebackenes Fladenbrot zu jedem Döner. Direkt bei uns bestellen, liefern lassen oder abholen.">
+<meta property="og:description" content="Döner, Pizza, Burger und mehr. Frisch gebackenes Dönerbrot zu jedem Döner. Direkt bei uns bestellen, liefern lassen oder abholen.">
 <meta property="og:image" content="https://franzbubert-coder.github.io/flitzer-bestellseite/bilder/vorschau.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="stylesheet" href="stil.css?v=202612070837">
+<link rel="stylesheet" href="stil.css?v=202612081338">
 
 <script type="application/ld+json">
 {
@@ -81,7 +81,7 @@
     <div class="held__inhalt">
       <p class="held__ober">Wolfsburg · Anemonenweg 6</p>
       <h1 class="held__titel">Döner wie er sein soll.<br>Frisch. Heiß. Sofort.</h1>
-      <p class="held__text">Frisch gebackenes Fladenbrot zu jedem Döner. Dazu Pizza aus dem Ofen, Burger und Schnitzel. Bestell direkt bei uns – ohne Umweg, ohne Aufpreis.</p>
+      <p class="held__text">Frisch gebackenes Dönerbrot zu jedem Döner. Dazu Pizza aus dem Ofen, Burger und Schnitzel. Bestell direkt bei uns – ohne Umweg, ohne Aufpreis.</p>
       <div class="held__knoepfe">
         <a href="#karte" class="knopf knopf--haupt">Jetzt bestellen</a>
         <a href="#liefern" class="knopf knopf--zweit">Liefergebiet</a>
@@ -100,7 +100,7 @@
         <span>In der Nähe sogar kostenlos</span>
       </div>
       <div class="band__punkt">
-        <strong>Frisches Fladenbrot</strong>
+        <strong>Frisches Dönerbrot</strong>
         <span>Zu jedem Döner, jeden Tag</span>
       </div>
     </div>
@@ -132,7 +132,7 @@
   <section class="liefern" id="liefern">
     <div class="liefern__innen">
       <h2>Wohin wir liefern</h2>
-      <p class="liefern__vor">Was die Lieferung kostet, hängt davon ab, wie weit du von uns weg wohnst.</p>
+      <p class="liefern__vor">Was die Lieferung kostet, hängt davon ab, wie weit du von uns weg wohnst. Ausrechnen musst du das nicht — sobald du bei der Bestellung deine Adresse einträgst, steht die Liefergebühr von allein da.</p>
       <table class="liefern__tabelle">
         <thead>
           <tr><th>Entfernung</th><th>Ab welchem Betrag</th><th>Lieferung</th></tr>
@@ -199,10 +199,6 @@
     </div>
     <div class="schub__koerper" id="korbListe"></div>
     <div class="schub__fuss">
-      <label class="feld">
-        <span>Wie weit wohnst du von uns weg?</span>
-        <select id="zonenWahl"></select>
-      </label>
       <dl class="summe">
         <div><dt>Zwischensumme</dt><dd id="sumZwischen">0,00 €</dd></div>
         <div><dt>Lieferung</dt><dd id="sumLiefer">0,00 €</dd></div>
@@ -262,6 +258,14 @@
               <input type="text" id="fOrt" name="ort" value="Wolfsburg" autocomplete="address-level2">
             </label>
           </div>
+
+          <!-- Die Liefergebuehr kommt aus der Adresse. Nur wenn die Strasse
+               nicht eindeutig ist, fragt die Seite nach dem Stadtteil. -->
+          <label class="feld" id="stadtteilFeld" hidden>
+            <span>In welchem Stadtteil? — damit wir die Liefergebühr richtig rechnen</span>
+            <select id="fStadtteil"></select>
+          </label>
+          <p class="entfernung" id="entfernungZeile" hidden></p>
         </div>
 
         <label class="feld">
@@ -280,6 +284,16 @@
           <span>Anmerkung (zum Beispiel Klingel, Etage, ohne Zwiebeln)</span>
           <textarea id="fHinweis" rows="2"></textarea>
         </label>
+
+        <label class="merken">
+          <input type="checkbox" id="fMerken" checked>
+          <span>Meine Daten für die nächste Bestellung merken.
+            <small>Sie bleiben nur auf diesem Gerät und werden nicht an uns übertragen.</small></span>
+        </label>
+        <p class="merkzeile" id="merkZeile" hidden>
+          Deine Daten sind eingetragen.
+          <button type="button" class="merkzeile__loeschen" id="fVergessen">Daten löschen</button>
+        </p>
 
         <div class="zahlhinweis">
           <strong>Bezahlt wird bei Lieferung oder Abholung.</strong>
@@ -315,7 +329,7 @@
   </aside>
 </div>
 
-<script src="daten/karte.js?v=202612070837"></script>
-<script src="laden.js?v=202612070837"></script>
+<script src="daten/karte.js?v=202612081338"></script>
+<script src="laden.js?v=202612081338"></script>
 </body>
 </html>

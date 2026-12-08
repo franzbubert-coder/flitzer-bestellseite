@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Preise pflegen – Flitzer Döner &amp; Pizza</title>
+<style>
+  :root {
+    --nacht: #12100e; --kohle: #1d1915; --kohle-2: #262019; --rand: #3a3128;
+    --sand: #f5f0e8; --sand-mat: #c9bfb0; --flamme: #ff7a18; --glut: #d9361b;
+    --gruen: #3fae5a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px 16px 120px;
+    font-family: "Segoe UI", -apple-system, Arial, sans-serif;
+    background: var(--nacht); color: var(--sand); font-size: 17px;
+    line-height: 1.5;
+  }
+  .haube { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 23px; margin: 0 0 6px; }
+  .vorwort {
+    color: var(--sand-mat); font-size: 15px; margin: 0 0 20px;
+    border-left: 3px solid var(--flamme); padding-left: 12px;
+  }
+  h2 {
+    font-size: 17px; margin: 24px 0 8px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--rand); color: var(--flamme);
+  }
+  .zeile {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 9px 10px; border-radius: 8px;
+  }
+  .zeile:nth-child(odd) { background: var(--kohle); }
+  .zeile--geaendert { background: #2a2113; box-shadow: inset 3px 0 0 var(--flamme); }
+  .zeile__nr {
+    color: var(--sand-mat); font-size: 14px; min-width: 38px;
+  }
+  .zeile__name { flex: 1; min-width: 150px; }
+  .zeile__alt { color: var(--sand-mat); font-size: 13px; }
+  .feld {
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .feld__kopf { font-size: 12px; color: var(--sand-mat); }
+  input[type="text"] {
+    width: 86px; padding: 11px 10px; font-size: 17px; font-family: inherit;
+    text-align: right; border-radius: 7px; border: 2px solid var(--rand);
+    background: var(--kohle-2); color: var(--sand);
+  }
+  input[type="text"]:focus { outline: 0; border-color: var(--flamme); }
+  input.falsch { border-color: var(--glut); }
+
+  .leiste {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    background: var(--kohle); border-top: 1px solid var(--rand);
+    padding: 12px 16px; display: flex; gap: 10px; align-items: center;
+    flex-wrap: wrap;
+  }
+  .leiste__zahl { flex: 1; min-width: 160px; font-size: 15px; }
+  .knopf {
+    padding: 13px 20px; border: 0; border-radius: 8px; font-size: 16px;
+    font-weight: 700; cursor: pointer; font-family: inherit;
+    background: linear-gradient(180deg, var(--flamme), var(--glut)); color: #fff;
+  }
+  .knopf--zweit {
+    background: transparent; color: var(--sand); border: 2px solid var(--rand);
+  }
+  .knopf[disabled] { opacity: 0.45; cursor: default; }
+  .merk {
+    margin-top: 20px; font-size: 14px; color: var(--sand-mat);
+    background: var(--kohle); border-radius: 8px; padding: 12px 14px;
+  }
+</style>
+</head>
+<body>
+<div class="haube">
+
+<h1>Preise pflegen</h1>
+<p class="vorwort">Trag hier einfach die neuen Preise ein – nur die, die sich
+ändern. Alles andere lässt du stehen. Am Ende tippst du unten auf
+<b>Änderungen schicken</b>, dann geht eine WhatsApp-Nachricht mit deiner
+Liste raus und die Preise gehen online. Du kannst nichts kaputt machen:
+Solange du nicht auf den Knopf tippst, passiert gar nichts.</p>
+
+<div id="inhalt"><p>Karte wird geladen …</p></div>
+
+<div class="merk">
+  Preise mit Komma oder Punkt, beides geht – also <b>8,50</b> oder <b>8.50</b>.
+  Pizzen und alles mit mehreren Größen haben ein Feld je Größe.
+</div>
+
+</div>
+
+<div class="leiste">
+  <span class="leiste__zahl" id="zahl">Noch nichts geändert</span>
+  <button class="knopf knopf--zweit" id="zurueck" type="button">Alles zurücksetzen</button>
+  <button class="knopf" id="schicken" type="button" disabled>Änderungen schicken</button>
+</div>
+
+<script src="daten/karte.js?v=202612081338"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* Diese Seite steht auf Wunsch des Kunden: "dass ich die Preise selber
+     aendern kann" (Wunsch vom 08.12.). Sie schreibt bewusst nichts
+     direkt in die Karte - die Seite liegt ohne Server im Netz, ein
+     Schreibzugriff waere nur mit einem Zugang moeglich, den jemand
+     verlieren kann. Stattdessen sammelt sie die Aenderungen und schickt
+     sie als fertige Liste per WhatsApp. Fuer ihn ist das ein Knopf, und
+     eine falsche Zahl laesst sich vor dem Abschicken noch sehen. */
+
+  var K = window.KARTE || {};
+  var aenderungen = [];
+
+  function el(tag, klasse, text) {
+    var e = document.createElement(tag);
+    if (klasse) { e.className = klasse; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+  function euro(n) { return (Number(n) || 0).toFixed(2).replace(".", ",") + " €"; }
+
+  /* "8,50" und "8.50" und " 8,50 € " sollen alle gehen. */
+  function zahlAus(s) {
+    var t = String(s).replace(/[€\s]/g, "").replace(",", ".");
+    if (t === "") { return null; }
+    if (!/^[0-9]+(\.[0-9]{1,2})?$/.test(t)) { return undefined; }
+    return parseFloat(t);
+  }
+
+  function feldBauen(startwert, beschriftung, beiAenderung) {
+    var h = el("span", "feld");
+    if (beschriftung) { h.appendChild(el("span", "feld__kopf", beschriftung)); }
+    var i = document.createElement("input");
+    i.type = "text";
+    i.inputMode = "decimal";
+    i.value = (Number(startwert) || 0).toFixed(2).replace(".", ",");
+    i.setAttribute("data-start", i.value);
+    i.addEventListener("input", function () {
+      var w = zahlAus(i.value);
+      i.className = (w === undefined) ? "falsch" : "";
+      beiAenderung(w, i);
+      neuZaehlen();
+    });
+    h.appendChild(i);
+    return h;
+  }
+
+  function zeileBauen(kat, a) {
+    var z = el("div", "zeile");
+    z.appendChild(el("span", "zeile__nr", a.nr ? a.nr + "." : ""));
+    var name = el("span", "zeile__name");
+    name.appendChild(document.createTextNode(a.name));
+    z.appendChild(name);
+
+    function markieren() {
+      var hat = Array.prototype.some.call(z.querySelectorAll("input"),
+        function (i) { return i.value !== i.getAttribute("data-start"); });
+      z.className = "zeile" + (hat ? " zeile--geaendert" : "");
+    }
+
+    if (a.preise && a.preise.length) {
+      var gr = (kat.groessen || a.groessen || []);
+      a.preise.forEach(function (p, i) {
+        z.appendChild(feldBauen(p, gr[i] || ("Größe " + (i + 1)),
+          function (w, feld) {
+            merken(kat, a, gr[i] || ("Größe " + (i + 1)), p, w, feld);
+            markieren();
+          }));
+      });
+    } else {
+      z.appendChild(feldBauen(a.preis, "", function (w, feld) {
+        merken(kat, a, "", a.preis, w, feld);
+        markieren();
+      }));
+    }
+    return z;
+  }
+
+  function merken(kat, a, groesse, alt, neu, feld) {
+    var kennung = kat.schluessel + "|" + (a.nr || a.name) + "|" + groesse;
+    aenderungen = aenderungen.filter(function (x) { return x.kennung !== kennung; });
+    if (neu === null || neu === undefined) { return; }
+    if (Math.abs(neu - alt) < 0.005) { return; }
+    aenderungen.push({
+      kennung: kennung, kategorie: kat.name, nr: a.nr || "",
+      name: a.name, groesse: groesse, alt: alt, neu: neu
+    });
+  }
+
+  function neuZaehlen() {
+    var zahl = document.getElementById("zahl");
+    var knopf = document.getElementById("schicken");
+    var kaputt = document.querySelectorAll("input.falsch").length;
+    if (kaputt) {
+      zahl.textContent = kaputt + (kaputt === 1
+        ? " Feld sieht nicht nach einem Preis aus"
+        : " Felder sehen nicht nach Preisen aus");
+      knopf.disabled = true;
+      return;
+    }
+    var n = aenderungen.length;
+    zahl.textContent = n === 0 ? "Noch nichts geändert"
+      : (n === 1 ? "1 Preis geändert" : n + " Preise geändert");
+    knopf.disabled = (n === 0);
+  }
+
+  function nachrichtBauen() {
+    var t = ["Preisänderungen Flitzer – " +
+             new Date().toLocaleDateString("de-DE"), ""];
+    var letzte = "";
+    aenderungen.slice().sort(function (a, b) {
+      return a.kategorie.localeCompare(b.kategorie);
+    }).forEach(function (x) {
+      if (x.kategorie !== letzte) { t.push(x.kategorie + ":"); letzte = x.kategorie; }
+      t.push("  " + (x.nr ? x.nr + ". " : "") + x.name
+             + (x.groesse ? " (" + x.groesse + ")" : "")
+             + ": " + euro(x.alt) + " -> " + euro(x.neu));
+    });
+    return t.join("\n");
+  }
+
+  function bauen() {
+    var inhalt = document.getElementById("inhalt");
+    inhalt.innerHTML = "";
+    (K.kategorien || []).forEach(function (kat) {
+      inhalt.appendChild(el("h2", null, kat.name));
+      (kat.artikel || []).forEach(function (a) {
+        inhalt.appendChild(zeileBauen(kat, a));
+      });
+    });
+  }
+
+  document.getElementById("schicken").addEventListener("click", function () {
+    if (!aenderungen.length) { return; }
+    /* Bewusst ohne Empfaengernummer: WhatsApp geht mit dem fertigen Text
+       auf und der Chat wird ausgewaehlt. So steht in dieser Datei, die
+       offen im Netz liegt, keine private Nummer. */
+    window.open("https://wa.me/?text=" + encodeURIComponent(nachrichtBauen()),
+                "_blank", "noopener");
+  });
+
+  document.getElementById("zurueck").addEventListener("click", function () {
+    aenderungen = [];
+    bauen();
+    neuZaehlen();
+  });
+
+  if (!K.kategorien) {
+    document.getElementById("inhalt").innerHTML =
+      "<p>Die Karte konnte nicht geladen werden. Lade die Seite neu.</p>";
+    return;
+  }
+  bauen();
+  neuZaehlen();
+})();
+</script>
+</body>
+</html>
