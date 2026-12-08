@@ -81,6 +81,13 @@ window.KARTE = {
    "bis_km": 12,
    "mindestbestellwert": 65.0,
    "liefergebuehr": 4.99
+  },
+  {
+   "bezeichnung": "Barnstorf, Hattorf, Ehmen",
+   "von_km": 10,
+   "bis_km": 12,
+   "mindestbestellwert": 25.0,
+   "liefergebuehr": 3.99
   }
  ],
  "firmenangebot": {
@@ -154,6 +161,21 @@ window.KARTE = {
       "Pommes"
      ],
      "bild": "doenerteller"
+    },
+    {
+     "nr": "25c",
+     "name": "Dönerbox",
+     "beschreibung": "Pommes mit Dönerfleisch und Sauce, alles in einer Box",
+     "preis": 7.0,
+     "kz": [
+      1,
+      4,
+      8,
+      10
+     ],
+     "fleischwahl": true,
+     "saucenwahl": true,
+     "bild": "doener-tasche"
     },
     {
      "nr": "26",
@@ -1384,14 +1406,14 @@ window.KARTE = {
     "name": "Ehmen",
     "ort": "Wolfsburg",
     "plz": "38442",
-    "zone": 4,
+    "zone": 5,
     "km": 10.31
    },
    {
     "name": "Barnstorf",
     "ort": "Wolfsburg",
     "plz": "38446",
-    "zone": 4,
+    "zone": 5,
     "km": 10.34
    },
    {
@@ -1412,7 +1434,7 @@ window.KARTE = {
     "name": "Hattorf",
     "ort": "Wolfsburg",
     "plz": "38444",
-    "zone": 4,
+    "zone": 5,
     "km": 11.5
    },
    {

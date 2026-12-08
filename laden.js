@@ -673,7 +673,13 @@
     K.lieferzonen.forEach(function (z) {
       var tr = document.createElement("tr");
       var td1 = document.createElement("td");
-      td1.textContent = z.von_km + " – " + z.bis_km + " km";
+      /* Eine Zone kann eine Sonderregel für bestimmte Orte sein statt
+         einer Entfernungsstufe. Dann stehen die Orte in der Tabelle —
+         sonst stünden dort zwei Zeilen mit derselben Kilometerangabe
+         und verschiedenen Preisen, und niemand wüsste, welche gilt. */
+      td1.textContent = z.bezeichnung
+        ? z.bezeichnung
+        : z.von_km + " – " + z.bis_km + " km";
       var td2 = document.createElement("td");
       td2.textContent = euro(z.mindestbestellwert);
       var td3 = document.createElement("td");
