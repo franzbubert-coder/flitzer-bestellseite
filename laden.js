@@ -975,15 +975,36 @@
     } catch (e) { /* Der Gast soll davon nichts merken. */ }
   }
 
-  /* Online-Zahlung ist vorbereitet: Sobald in den Daten eine
-     PayPal-Kennung steht, wird hier umgeschaltet. Ohne Kennung bleibt es
-     bei der Zahlung vor Ort - lieber ehrlich als ein Knopf, der nichts tut. */
+  /* Zahlung per PayPal.
+     Die Seite liegt ohne Server im Netz. Sie kann darum nicht erfahren,
+     ob eine Zahlung tatsaechlich angekommen ist - dafuer braeuchte es
+     eine Rueckmeldung von PayPal an einen eigenen Rechner.
+
+     Deshalb darf hier nie "online bezahlt" stehen. Das waere eine
+     Behauptung ueber Geld, das niemand geprueft hat: Der Fahrer faehrt
+     los, der Bon sagt "bezahlt", und im Laden merkt es keiner. Die Seite
+     oeffnet stattdessen PayPal mit dem richtigen Betrag, und auf dem Bon
+     steht, dass die Zahlung in der PayPal-App zu pruefen ist.
+
+     Scharf wird das erst, wenn in den Daten eine PayPal-Kennung steht. */
   function zahlungAktiv() {
     return !!(K.zahlung && K.zahlung.paypal_id);
   }
   function zahlungstext() {
-    if (zahlungAktiv()) { return "online bezahlt"; }
+    if (zahlungAktiv() && paypalGewaehlt()) {
+      return "per PayPal angekündigt — bitte in der PayPal-App prüfen";
+    }
     return "bei " + (istAbholung() ? "Abholung" : "Lieferung");
+  }
+  function paypalGewaehlt() {
+    var g = document.querySelector('input[name="zahlart"]:checked');
+    return !!(g && g.value === "paypal");
+  }
+  function paypalOeffnen(betrag) {
+    if (!zahlungAktiv()) { return; }
+    var kennung = String(K.zahlung.paypal_id).replace(/^.*paypal\.me\//i, "");
+    window.open("https://www.paypal.com/paypalme/" + encodeURIComponent(kennung)
+                + "/" + betrag.toFixed(2), "_blank", "noopener");
   }
 
   function kasseVerdrahten() {
@@ -1021,7 +1042,29 @@
       var ziel = "https://wa.me/" + K.betrieb.whatsapp
                + "?text=" + encodeURIComponent(text);
       window.open(ziel, "_blank", "noopener");
+
+      /* PayPal erst nach der Bestellung oeffnen. Andersherum landet die
+         Bestellung nie im Laden, wenn der Gast im PayPal-Fenster
+         abbricht - und der Laden wuesste von nichts. */
+      if (zahlungAktiv() && paypalGewaehlt()) {
+        var summe = korb.reduce(function (s, z) { return s + z.einzel * z.menge; }, 0);
+        var zn = istAbholung() ? null : K.lieferzonen[zoneIndex];
+        paypalOeffnen(summe + (zn ? zn.liefergebuehr : 0));
+      }
     });
+
+    /* Die Auswahl erscheint nur, wenn es wirklich etwas auszuwaehlen
+       gibt - also sobald eine PayPal-Kennung hinterlegt ist. */
+    if (zahlungAktiv()) {
+      document.getElementById("zahlartGruppe").hidden = false;
+      document.getElementById("zahlhinweis").innerHTML =
+        "<strong>Du kannst vor Ort oder mit PayPal bezahlen.</strong>"
+        + "<span>Bei PayPal öffnet sich nach dem Abschicken das "
+        + "PayPal-Fenster mit dem fertigen Betrag.</span>";
+      Array.prototype.forEach.call(
+        document.querySelectorAll('input[name="zahlart"]'),
+        function (r) { r.addEventListener("change", kasseRechnen); });
+    }
   }
 
   /* ------------------------------------------------- Daten merken
