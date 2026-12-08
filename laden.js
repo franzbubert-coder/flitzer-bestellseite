@@ -482,12 +482,34 @@
          + "kurz an: <b>" + K.betrieb.telefon + "</b>.";
   }
 
-  /* Zonen zu einer Strasse: ein Eintrag je Stadtteil, in dem es sie gibt. */
-  function zonenZurStrasse(strasse) {
+  /* Zonen zu einer Strasse. Das Verzeichnis ist nach Postleitzahl
+     geschlüsselt, denn eine "Hauptstraße" gibt es im Umkreis gut ein
+     Dutzend Mal: über alle Orte zusammen ist sie wertlos, innerhalb von
+     38446 dagegen eindeutig. Steht die PLZ noch nicht fest, werden alle
+     Gebiete zusammengenommen — bleibt dabei eine Zone übrig, reicht das
+     auch. Ein einzelner Zahlenwert heißt eindeutig, eine Liste heißt
+     "kommt mehrfach vor oder reicht über eine Zonengrenze". */
+  function zonenZurStrasse(strasse, plz) {
     var verz = (K.lieferorte && K.lieferorte.strassen) || {};
-    var treffer = verz[strSchluessel(strasse)];
-    if (!treffer) { return null; }
-    return (typeof treffer === "number") ? [treffer] : treffer;
+    var k = strSchluessel(strasse);
+    if (!k) { return null; }
+
+    function ausGebiet(g) {
+      var t = g ? g[k] : undefined;
+      if (t === undefined || t === null) { return null; }
+      return (typeof t === "number") ? [t] : t;
+    }
+
+    var p = String(plz || "").trim();
+    if (/^[0-9]{5}$/.test(p)) { return ausGebiet(verz[p]); }
+
+    var alle = [];
+    Object.keys(verz).forEach(function (gebiet) {
+      (ausGebiet(verz[gebiet]) || []).forEach(function (z) {
+        if (alle.indexOf(z) === -1) { alle.push(z); }
+      });
+    });
+    return alle.length ? alle.sort(function (a, b) { return a - b; }) : null;
   }
 
   function plzBekannt(plz) {
@@ -579,7 +601,7 @@
       summenNeu(); return;
     }
 
-    var kandidaten = zonenZurStrasse(strasse);
+    var kandidaten = zonenZurStrasse(strasse, plz);
 
     /* Strasse im Verzeichnis und eindeutig: fertig, keine Rueckfrage. */
     if (kandidaten && kandidaten.length === 1) {
