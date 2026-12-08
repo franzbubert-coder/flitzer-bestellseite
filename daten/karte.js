@@ -117,7 +117,7 @@ window.KARTE = {
      "nr": "25",
      "name": "Döner Tasche",
      "beschreibung": "Mit Hähnchen oder Kalbfleisch, Salat und Sauce",
-     "preis": 7.0,
+     "preis": 8.5,
      "kz": [
       1,
       4,
@@ -132,7 +132,7 @@ window.KARTE = {
      "nr": "25a",
      "name": "Mega Dönertasche",
      "beschreibung": "Die große Tasche mit Fleisch, Salat und Sauce",
-     "preis": 8.0,
+     "preis": 9.5,
      "kz": [
       1,
       4,
@@ -147,7 +147,7 @@ window.KARTE = {
      "nr": "25b",
      "name": "Döner überbacken",
      "beschreibung": "Mit cremiger Sahne-Tomaten-Käsesauce überbacken. Dazu kleiner Salat oder Pommes",
-     "preis": 11.5,
+     "preis": 12.5,
      "kz": [
       1,
       4,
@@ -166,7 +166,7 @@ window.KARTE = {
      "nr": "25c",
      "name": "Dönerbox",
      "beschreibung": "Pommes mit Dönerfleisch und Sauce, alles in einer Box",
-     "preis": 7.0,
+     "preis": 8.5,
      "kz": [
       1,
       4,
@@ -181,7 +181,7 @@ window.KARTE = {
      "nr": "26",
      "name": "Chili-Cheese Döner",
      "beschreibung": "Tasche mit Fleisch, Salat, Chili-Cheese-Sauce und Jalapeños",
-     "preis": 8.0,
+     "preis": 9.0,
      "kz": [
       1,
       4,
@@ -196,7 +196,7 @@ window.KARTE = {
      "nr": "27",
      "name": "Gemüse Döner Tasche",
      "beschreibung": "Verschiedene Gemüse, Fleisch, Salat und Sauce",
-     "preis": 8.0,
+     "preis": 9.0,
      "kz": [
       1,
       4,
@@ -211,7 +211,7 @@ window.KARTE = {
      "nr": "28",
      "name": "Döner Teller",
      "beschreibung": "Mit Hähnchen oder Kalbfleisch, Salat, Pommes oder Reis, Sauce und Brot dazu",
-     "preis": 11.5,
+     "preis": 12.5,
      "kz": [
       1,
       4,
@@ -230,7 +230,7 @@ window.KARTE = {
      "nr": "29",
      "name": "Mega Dönerteller",
      "beschreibung": "Mit Hähnchen oder Kalbfleisch, Salat, Pommes oder Reis, Sauce und Brot dazu",
-     "preis": 13.5,
+     "preis": 14.5,
      "kz": [
       1,
       4,
@@ -305,7 +305,7 @@ window.KARTE = {
      "nr": "22",
      "name": "Lahmacun",
      "beschreibung": "Mit Salat und Sauce",
-     "preis": 6.0,
+     "preis": 7.0,
      "kz": [
       1,
       4,
@@ -319,7 +319,7 @@ window.KARTE = {
      "nr": "23",
      "name": "Lahmacun mit Fleisch",
      "beschreibung": "Mit Kalbfleisch oder Hähnchen, Salat und Sauce",
-     "preis": 7.5,
+     "preis": 8.5,
      "kz": [
       1,
       4,
@@ -334,7 +334,7 @@ window.KARTE = {
      "nr": "24",
      "name": "Dürüm",
      "beschreibung": "Mit Hähnchen oder Kalbfleisch, Salat und Sauce",
-     "preis": 7.5,
+     "preis": 8.5,
      "kz": [
       1,
       4,
@@ -362,8 +362,8 @@ window.KARTE = {
      "nr": "1",
      "name": "Margherita",
      "preise": [
-      5.5,
-      7.0,
+      6.5,
+      8.5,
       13.0
      ],
      "kz": [
@@ -376,8 +376,8 @@ window.KARTE = {
      "nr": "2",
      "name": "Salami",
      "preise": [
-      6.0,
-      8.0,
+      7.0,
+      9.0,
       14.5
      ],
      "kz": [
@@ -393,8 +393,8 @@ window.KARTE = {
      "nr": "3",
      "name": "Schinken",
      "preise": [
-      6.0,
-      8.0,
+      7.0,
+      9.0,
       14.5
      ],
      "kz": [
@@ -410,8 +410,8 @@ window.KARTE = {
      "nr": "4",
      "name": "Thunfisch Zwiebel",
      "preise": [
-      6.0,
-      8.0,
+      7.0,
+      9.0,
       14.5
      ],
      "kz": [
@@ -425,8 +425,8 @@ window.KARTE = {
      "nr": "5",
      "name": "Salami, Schinken und Pilze",
      "preise": [
-      7.0,
-      9.0,
+      8.0,
+      10.0,
       15.5
      ],
      "kz": [
@@ -443,8 +443,8 @@ window.KARTE = {
      "name": "Kalb oder Hähnchen",
      "beschreibung": "Mit Sauce nach Wahl",
      "preise": [
-      6.5,
-      9.0,
+      8.5,
+      10.0,
       15.0
      ],
      "kz": [
@@ -462,8 +462,8 @@ window.KARTE = {
      "name": "Flitzer Pizza",
      "beschreibung": "Mit Hähnchen und Kalbfleisch, Zwiebel, Peperoni, Weichkäse und Sauce",
      "preise": [
-      7.5,
-      10.0,
+      8.5,
+      12.0,
       17.5
      ],
      "kz": [
@@ -482,8 +482,8 @@ window.KARTE = {
      "name": "Pizza Hollandaise",
      "beschreibung": "Mit Hähnchen oder Kalbfleisch und Zwiebel",
      "preise": [
-      7.0,
-      9.5,
+      8.0,
+      10.0,
       16.0
      ],
      "kz": [
@@ -501,8 +501,8 @@ window.KARTE = {
      "name": "Sucuk",
      "beschreibung": "Mit türkischer Knoblauchwurst",
      "preise": [
-      6.0,
-      8.0,
+      7.0,
+      9.0,
       15.0
      ],
      "kz": [
@@ -519,8 +519,8 @@ window.KARTE = {
      "name": "Vegetarische Pizza",
      "beschreibung": "Brokkoli, Paprika, Tomate, Pilze, Mais, Oliven und Spinat",
      "preise": [
-      7.0,
-      9.0,
+      8.0,
+      10.0,
       15.5
      ],
      "kz": [
@@ -535,8 +535,8 @@ window.KARTE = {
      "name": "Hawaii",
      "beschreibung": "Mit Schinken und Ananas",
      "preise": [
-      6.0,
-      8.0,
+      7.0,
+      9.0,
       15.0
      ],
      "kz": [
@@ -635,7 +635,7 @@ window.KARTE = {
     {
      "nr": "17",
      "name": "Kasar Pide",
-     "preis": 7.5,
+     "preis": 8.5,
      "kz": [
       1,
       2,
@@ -648,7 +648,7 @@ window.KARTE = {
     {
      "nr": "18",
      "name": "Sucuk und Ei",
-     "preis": 8.5,
+     "preis": 9.5,
      "kz": [
       1,
       2,
@@ -661,7 +661,7 @@ window.KARTE = {
     {
      "nr": "19",
      "name": "Spinat, Weichkäse und Ei",
-     "preis": 8.5,
+     "preis": 9.5,
      "kz": [
       1,
       2,
@@ -675,7 +675,7 @@ window.KARTE = {
      "nr": "20",
      "name": "Hähnchen oder Kalbfleisch",
      "beschreibung": "Mit Sauce",
-     "preis": 9.0,
+     "preis": 10.0,
      "kz": [
       1,
       2,
@@ -691,7 +691,7 @@ window.KARTE = {
      "nr": "21",
      "name": "Hackfleisch",
      "beschreibung": "Mit Sauce",
-     "preis": 8.0,
+     "preis": 9.0,
      "kz": [
       1,
       2,
@@ -776,7 +776,7 @@ window.KARTE = {
      "nr": "33a",
      "name": "Falafel Tasche",
      "beschreibung": "Mit Salat und Sauce",
-     "preis": 6.5,
+     "preis": 7.5,
      "kz": [
       1,
       6
@@ -788,7 +788,7 @@ window.KARTE = {
      "nr": "33b",
      "name": "Falafel Rolle",
      "beschreibung": "Mit Salat und Sauce",
-     "preis": 7.0,
+     "preis": 8.0,
      "kz": [
       1,
       6
@@ -799,7 +799,7 @@ window.KARTE = {
     {
      "nr": "33c",
      "name": "Falafel Box",
-     "preis": 6.5,
+     "preis": 7.5,
      "kz": [
       1,
       6
@@ -811,7 +811,7 @@ window.KARTE = {
      "nr": "33d",
      "name": "Falafel Teller",
      "beschreibung": "Mit Salat und Sauce",
-     "preis": 9.5,
+     "preis": 10.5,
      "kz": [
       1,
       6
@@ -830,7 +830,7 @@ window.KARTE = {
      "nr": "34",
      "name": "Wiener Schnitzel",
      "beschreibung": "Mit Salat, Pommes und Zitrone",
-     "preis": 8.0,
+     "preis": 9.5,
      "kz": [
       1,
       2,
@@ -844,7 +844,7 @@ window.KARTE = {
      "nr": "35",
      "name": "Hollandaise Schnitzel",
      "beschreibung": "Mit Salat, Pommes und Hollandaise-Sauce",
-     "preis": 8.5,
+     "preis": 10.0,
      "kz": [
       1,
       2,
@@ -858,7 +858,7 @@ window.KARTE = {
      "nr": "36",
      "name": "Jägerschnitzel",
      "beschreibung": "Mit Salat, Pommes und Champignon-Sauce",
-     "preis": 8.5,
+     "preis": 9.5,
      "kz": [
       1,
       2,
@@ -878,7 +878,7 @@ window.KARTE = {
     {
      "nr": "38",
      "name": "Currywurst mit Pommes",
-     "preis": 8.0,
+     "preis": 8.5,
      "kz": [
       5,
       7,
@@ -890,7 +890,7 @@ window.KARTE = {
     {
      "nr": "39",
      "name": "6er Nuggets mit Sauce",
-     "preis": 5.0,
+     "preis": 5.5,
      "kz": [
       1,
       8
@@ -901,7 +901,7 @@ window.KARTE = {
     {
      "nr": "40",
      "name": "9er Nuggets mit Sauce",
-     "preis": 7.0,
+     "preis": 7.5,
      "kz": [
       1,
       8
@@ -1077,7 +1077,7 @@ window.KARTE = {
      "nr": "M1",
      "name": "Menü 1",
      "beschreibung": "Döner Rolle, Pommes und Getränk",
-     "preis": 12.0,
+     "preis": 13.9,
      "saucenwahl": true,
      "fleischwahl": true,
      "bild": "doener-tasche"
@@ -1086,7 +1086,7 @@ window.KARTE = {
      "nr": "M2",
      "name": "Menü 2",
      "beschreibung": "Döner Tasche, Pommes und Getränk",
-     "preis": 11.5,
+     "preis": 13.9,
      "saucenwahl": true,
      "fleischwahl": true,
      "bild": "doener-tasche"
@@ -1095,7 +1095,7 @@ window.KARTE = {
      "nr": "M3",
      "name": "Menü 3",
      "beschreibung": "6er Nuggets, Pommes und Getränk",
-     "preis": 10.0,
+     "preis": 12.0,
      "saucenwahl": true,
      "bild": "nuggets"
     },
@@ -1103,7 +1103,7 @@ window.KARTE = {
      "nr": "M4",
      "name": "Menü 4",
      "beschreibung": "Burger, Pommes und Getränk",
-     "preis": 11.5,
+     "preis": 13.9,
      "bild": "burger"
     }
    ],
