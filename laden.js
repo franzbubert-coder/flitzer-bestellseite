@@ -237,7 +237,12 @@
 
   /* ------------------------------------------------- Auswahlfenster */
   function starteAuswahl(a, kat, vorgabe) {
-    var brauchtWahl = a.fleischwahl || a.saucenwahl || a.beilagenwahl;
+    /* Extras (Oliven, Champignons ...) kosten Aufpreis. Sie erscheinen nur,
+       wenn in der Karte welche MIT Preis hinterlegt sind - sonst waere der
+       Gast ueberrascht, was er am Ende zahlt. */
+    var extras = extrasFuer(a);
+    var brauchtWahl = a.fleischwahl || a.saucenwahl || a.beilagenwahl
+                      || extras.length;
     if (!brauchtWahl) {
       korbDazu(a, vorgabe, {});
       return;
@@ -263,7 +268,40 @@
       koerper.appendChild(wahlGruppe("sauce", "Welche Saucen?", K.saucen_zur_auswahl,
                                      false, true));
     }
+    if (extras.length) {
+      koerper.appendChild(extraGruppe(extras));
+    }
     fensterAuf("wahl");
+  }
+
+  /* Welche Extras gelten fuer diesen Artikel? Nur solche mit gesetztem Preis:
+     ein Extra ohne Preis waere ein Versprechen, das die Kasse nicht kennt. */
+  function extrasFuer(a) {
+    if (!a.extrawahl || !K.extras_zur_auswahl) { return []; }
+    return K.extras_zur_auswahl.filter(function (e) {
+      return e && e.name && typeof e.preis === "number" && e.preis >= 0;
+    });
+  }
+
+  function extraGruppe(extras) {
+    var g = el("div", "wahlgruppe");
+    var h = el("h3", null, "Noch etwas drauf? ");
+    h.appendChild(el("span", "wahlgruppe__pflicht", "· mehrere möglich"));
+    g.appendChild(h);
+    extras.forEach(function (e) {
+      var label = el("label", "wahloption");
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.name = "extra";
+      input.value = e.name;
+      input.setAttribute("data-preis", String(e.preis));
+      label.appendChild(input);
+      label.appendChild(el("span", null, e.name + " (+" + euro(e.preis) + ")"));
+      g.appendChild(label);
+    });
+    g.appendChild(el("p", "gruppe__hinweis",
+                     "Der Aufpreis steht sofort im Warenkorb."));
+    return g;
   }
 
   function wahlGruppe(name, titel, werte, pflicht, mehrfach) {
@@ -318,6 +356,16 @@
     } else if (document.querySelector('input[name="sauce"]')) {
       optionen.sauce = "ohne Sauce";
     }
+    var gewaehlteExtras = [].slice.call(
+      document.querySelectorAll('input[name="extra"]:checked')
+    );
+    if (gewaehlteExtras.length) {
+      optionen.extra = gewaehlteExtras.map(function (i) { return i.value; })
+                                      .join(" + ");
+      optionen.aufpreis = gewaehlteExtras.reduce(function (s, i) {
+        return s + (parseFloat(i.getAttribute("data-preis")) || 0);
+      }, 0);
+    }
     korbDazu(offenerArtikel.artikel, offenerArtikel.vorgabe, optionen);
     fensterZu("wahl");
     offenerArtikel = null;
@@ -326,7 +374,8 @@
   /* ------------------------------------------------- Warenkorb */
   function korbDazu(a, vorgabe, optionen) {
     var kennung = [a.nr || a.name, vorgabe.groesse || "", optionen.fleisch || "",
-                   optionen.beilage || "", optionen.sauce || ""].join("|");
+                   optionen.beilage || "", optionen.sauce || "",
+                   optionen.extra || ""].join("|");
     var da = korb.filter(function (z) { return z.kennung === kennung; })[0];
     if (da) {
       da.menge += 1;
@@ -337,7 +386,7 @@
         nr: a.nr || "",
         groesse: vorgabe.groesse || "",
         optionen: optionen,
-        einzel: vorgabe.preis,
+        einzel: vorgabe.preis + (optionen.aufpreis || 0),
         menge: 1
       });
     }
@@ -379,6 +428,7 @@
       if (z.optionen.fleisch) { opt.push(z.optionen.fleisch); }
       if (z.optionen.beilage) { opt.push(z.optionen.beilage); }
       if (z.optionen.sauce) { opt.push(z.optionen.sauce); }
+      if (z.optionen.extra) { opt.push("extra: " + z.optionen.extra); }
       if (opt.length) { text.appendChild(el("div", "zeile__opt", opt.join(" · "))); }
 
       var menge = el("div", "menge");
@@ -900,6 +950,7 @@
       if (z.optionen.fleisch) { opt.push(z.optionen.fleisch); }
       if (z.optionen.beilage) { opt.push(z.optionen.beilage); }
       if (z.optionen.sauce) { opt.push(z.optionen.sauce); }
+      if (z.optionen.extra) { opt.push("extra: " + z.optionen.extra); }
       t.push(z.menge + "x " + (z.nr ? z.nr + ". " : "") + z.name
              + (opt.length ? " (" + opt.join(", ") + ")" : "")
              + "  " + euro(z.einzel * z.menge));
@@ -954,6 +1005,7 @@
         if (z.optionen.fleisch) { opt.push(z.optionen.fleisch); }
         if (z.optionen.beilage) { opt.push(z.optionen.beilage); }
         if (z.optionen.sauce) { opt.push(z.optionen.sauce); }
+        if (z.optionen.extra) { opt.push("extra: " + z.optionen.extra); }
         return { menge: z.menge, nr: z.nr, name: z.name,
                  optionen: opt, summe: z.einzel * z.menge };
       }),

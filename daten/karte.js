@@ -107,6 +107,7 @@ window.KARTE = {
   "Hähnchen",
   "Gemischt"
  ],
+ "extras_zur_auswahl": [],
  "kategorien": [
   {
    "schluessel": "doener",
@@ -370,7 +371,8 @@ window.KARTE = {
       1,
       4
      ],
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "2",
@@ -387,7 +389,8 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "3",
@@ -404,7 +407,8 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "4",
@@ -419,7 +423,8 @@ window.KARTE = {
       3,
       4
      ],
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "5",
@@ -436,7 +441,8 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "6",
@@ -455,7 +461,8 @@ window.KARTE = {
      ],
      "fleischwahl": true,
      "saucenwahl": true,
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "7",
@@ -475,7 +482,8 @@ window.KARTE = {
       11
      ],
      "empfehlung": true,
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "8",
@@ -494,7 +502,8 @@ window.KARTE = {
       9
      ],
      "fleischwahl": true,
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "9",
@@ -512,7 +521,8 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "10",
@@ -528,7 +538,8 @@ window.KARTE = {
       4,
       9
      ],
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     },
     {
      "nr": "11",
@@ -546,7 +557,8 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "pizza"
+     "bild": "pizza",
+     "extrawahl": true
     }
    ],
    "bild": "pizza"
@@ -570,7 +582,8 @@ window.KARTE = {
      ],
      "fleischwahl": true,
      "saucenwahl": true,
-     "bild": "calzone"
+     "bild": "calzone",
+     "extrawahl": true
     },
     {
      "nr": "13",
@@ -583,7 +596,8 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "calzone"
+     "bild": "calzone",
+     "extrawahl": true
     },
     {
      "nr": "14",
@@ -596,7 +610,8 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "calzone"
+     "bild": "calzone",
+     "extrawahl": true
     },
     {
      "nr": "15",
@@ -609,7 +624,8 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "calzone"
+     "bild": "calzone",
+     "extrawahl": true
     },
     {
      "nr": "16",
@@ -622,7 +638,8 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "calzone"
+     "bild": "calzone",
+     "extrawahl": true
     }
    ],
    "bild": "calzone"
