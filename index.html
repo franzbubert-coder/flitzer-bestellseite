@@ -22,7 +22,7 @@
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="stylesheet" href="stil.css?v=202612101148">
+<link rel="stylesheet" href="stil.css?v=202612101152">
 
 <script type="application/ld+json">
 {
@@ -199,9 +199,13 @@
     </div>
     <div class="schub__koerper" id="korbListe"></div>
     <div class="schub__fuss">
+      <div class="korbart" role="radiogroup" aria-label="Liefern oder abholen">
+        <button type="button" class="korbart__knopf" data-art="lieferung" role="radio" aria-checked="true">Liefern</button>
+        <button type="button" class="korbart__knopf" data-art="abholung" role="radio" aria-checked="false">Abholen</button>
+      </div>
       <dl class="summe">
         <div><dt>Zwischensumme</dt><dd id="sumZwischen">0,00 €</dd></div>
-        <div><dt>Lieferung</dt><dd id="sumLiefer">0,00 €</dd></div>
+        <div><dt id="sumLieferLabel">Lieferung</dt><dd id="sumLiefer">0,00 €</dd></div>
         <div class="summe__gesamt"><dt>Gesamt</dt><dd id="sumGesamt">0,00 €</dd></div>
       </dl>
       <p class="hinweis" id="korbHinweis"></p>
@@ -345,11 +349,11 @@
   </aside>
 </div>
 
-<script src="daten/karte.js?v=202612101148"></script>
+<script src="daten/karte.js?v=202612101152"></script>
 <!-- Straßenverzeichnis für die Lieferzonen. Gebraucht wird es erst in der
      Kasse, darum nach der Karte und ohne Eile. Fehlt es, fragt die Seite
      wie vorher nach dem Stadtteil — kaputt geht nichts. -->
-<script src="daten/strassen.js?v=202612101148"></script>
-<script src="laden.js?v=202612101148"></script>
+<script src="daten/strassen.js?v=202612101152"></script>
+<script src="laden.js?v=202612101152"></script>
 </body>
 </html>

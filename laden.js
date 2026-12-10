@@ -350,9 +350,16 @@
     /* Solange die Adresse fehlt, steht die Zone nicht fest. Dann darf hier
        keine Gebuehr stehen, auch keine Null - der Gast soll am Ende nicht
        ueberrascht werden. */
-    var offen = !zoneSicher && !istAbholung();
-    var zone = offen ? null : K.lieferzonen[zoneIndex];
+    var abholung = istAbholung();
+    var offen = !zoneSicher && !abholung;
+    var zone = (offen || abholung) ? null : K.lieferzonen[zoneIndex];
     var liefer = zone ? zone.liefergebuehr : 0;
+
+    Array.prototype.forEach.call(document.querySelectorAll(".korbart__knopf"), function (b) {
+      b.setAttribute("aria-checked",
+        String((b.getAttribute("data-art") === "abholung") === !!abholung));
+    });
+    document.getElementById("sumLieferLabel").textContent = abholung ? "Abholung" : "Lieferung";
 
     document.getElementById("korbleiste").hidden = anzahl === 0;
     document.getElementById("korbAnzahl").textContent = anzahl;
@@ -400,8 +407,8 @@
     });
 
     document.getElementById("sumZwischen").textContent = euro(zwischen);
-    document.getElementById("sumLiefer").textContent =
-      offen ? "nach Adresse" : (liefer === 0 ? "kostenlos" : euro(liefer));
+    document.getElementById("sumLiefer").textContent = abholung ? "keine Gebühr"
+      : (offen ? "nach Adresse" : (liefer === 0 ? "kostenlos" : euro(liefer)));
     document.getElementById("sumGesamt").textContent =
       offen ? euro(zwischen) + " + Lieferung" : euro(zwischen + liefer);
 
@@ -423,7 +430,8 @@
       kasse.style.opacity = "0.5";
     } else {
       hinweis.className = "hinweis";
-      hinweis.textContent = korb.length ? "Lieferzeit etwa 45 Minuten." : "";
+      hinweis.textContent = !korb.length ? ""
+        : (abholung ? "Abholung bei uns am Anemonenweg 6." : "Lieferzeit etwa 45 Minuten.");
       kasse.disabled = korb.length === 0;
       kasse.style.opacity = korb.length ? "1" : "0.5";
     }
@@ -1047,7 +1055,22 @@
 
     Array.prototype.forEach.call(
       document.querySelectorAll('input[name="art"]'),
-      function (r) { r.addEventListener("change", adressfelderZeigen); });
+      function (r) {
+        r.addEventListener("change", adressfelderZeigen);
+        r.addEventListener("change", korbZeichnen);
+      });
+
+    /* Liefern/Abholen im Warenkorb stellt dieselbe Auswahl um wie im
+       Bestellschritt - es gibt nur eine Wahrheit, die Radios im Formular. */
+    Array.prototype.forEach.call(document.querySelectorAll(".korbart__knopf"), function (b) {
+      b.addEventListener("click", function () {
+        var ziel = document.querySelector(
+          'input[name="art"][value="' + b.getAttribute("data-art") + '"]');
+        if (!ziel || ziel.checked) { return; }
+        ziel.checked = true;
+        ziel.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    });
 
     document.getElementById("fZeit").addEventListener("change", function () {
       document.getElementById("uhrzeitFeld").hidden = this.value !== "spaeter";

@@ -697,6 +697,34 @@ a { color: var(--flamme); }
   margin: 9px 0 0;
 }
 
+/* Liefern / Abholen direkt im Warenkorb (Cömerts Wunsch 08.12.) */
+.korbart {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 12px;
+  background: var(--nacht);
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+}
+.korbart__knopf {
+  appearance: none;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sand-mat);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+.korbart__knopf[aria-checked="true"] { background: var(--flamme); color: var(--nacht); }
+.korbart__knopf:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .korbart__knopf { transition: none; } }
+
 .summe { margin: 0 0 12px; font-size: 15px; }
 .summe > div { display: flex; justify-content: space-between; padding: 3px 0; }
 .summe dt, .summe dd { margin: 0; }
