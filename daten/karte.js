@@ -1127,7 +1127,7 @@ window.KARTE = {
  ],
  "bildhinweis": "Alle Abbildungen sind Beispielbilder. Das gelieferte Gericht kann abweichen.",
  "zahlung": {
-  "paypal_id": "",
+  "paypal_id": "Flitzerdoener",
   "waehrung": "EUR",
   "vor_ort_moeglich": true
  },
