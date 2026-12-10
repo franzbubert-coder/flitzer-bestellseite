@@ -107,7 +107,36 @@ window.KARTE = {
   "Hähnchen",
   "Gemischt"
  ],
- "extras_zur_auswahl": [],
+ "extras_zur_auswahl": [
+  {
+   "name": "Oliven",
+   "preis": 1.0
+  },
+  {
+   "name": "Mais",
+   "preis": 1.0
+  },
+  {
+   "name": "Champignons",
+   "preis": 1.0
+  },
+  {
+   "name": "Jalapeños",
+   "preis": 1.0
+  },
+  {
+   "name": "Brokkoli",
+   "preis": 1.0
+  },
+  {
+   "name": "Spinat",
+   "preis": 1.0
+  },
+  {
+   "name": "Extra Käse",
+   "preis": 1.0
+  }
+ ],
  "kategorien": [
   {
    "schluessel": "doener",
@@ -582,8 +611,7 @@ window.KARTE = {
      ],
      "fleischwahl": true,
      "saucenwahl": true,
-     "bild": "calzone",
-     "extrawahl": true
+     "bild": "calzone"
     },
     {
      "nr": "13",
@@ -596,8 +624,7 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "calzone",
-     "extrawahl": true
+     "bild": "calzone"
     },
     {
      "nr": "14",
@@ -610,8 +637,7 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "calzone",
-     "extrawahl": true
+     "bild": "calzone"
     },
     {
      "nr": "15",
@@ -624,8 +650,7 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "calzone",
-     "extrawahl": true
+     "bild": "calzone"
     },
     {
      "nr": "16",
@@ -638,8 +663,7 @@ window.KARTE = {
       8,
       11
      ],
-     "bild": "calzone",
-     "extrawahl": true
+     "bild": "calzone"
     }
    ],
    "bild": "calzone"
