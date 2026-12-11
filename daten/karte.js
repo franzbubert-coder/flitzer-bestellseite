@@ -9,7 +9,7 @@ window.KARTE = {
   "telefon_link": "+4953612216038",
   "whatsapp": "491739319506",
   "oeffnungszeiten": "So – Do 11:00 – 21:00 Uhr · Fr + Sa 11:00 – 22:00 Uhr",
-  "lieferzeiten": "Täglich 12:00 – 21:00 Uhr",
+  "lieferzeiten": "So – Do 12:00 – 21:00 Uhr · Fr + Sa 12:00 – 22:00 Uhr",
   "versprechen": "Frisch gebackenes Dönerbrot zu jedem Döner",
   "oeffnungszeiten_kurz": "So–Do 11–21 · Fr+Sa 11–22 Uhr",
   "oeffnungszeiten_tage": [
@@ -74,20 +74,20 @@ window.KARTE = {
    "von_km": 8,
    "bis_km": 10,
    "mindestbestellwert": 40.0,
-   "liefergebuehr": 2.99
+   "liefergebuehr": 3.99
   },
   {
    "von_km": 10,
    "bis_km": 12,
-   "mindestbestellwert": 65.0,
+   "mindestbestellwert": 40.0,
    "liefergebuehr": 4.99
   },
   {
    "bezeichnung": "Barnstorf, Hattorf, Ehmen",
    "von_km": 10,
    "bis_km": 12,
-   "mindestbestellwert": 25.0,
-   "liefergebuehr": 3.99
+   "mindestbestellwert": 40.0,
+   "liefergebuehr": 4.99
   }
  ],
  "firmenangebot": {
