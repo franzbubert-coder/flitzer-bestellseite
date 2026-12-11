@@ -32,6 +32,27 @@ window.KARTE = {
     "von": 11,
     "bis": 22
    }
+  ],
+  "lieferzeiten_tage": [
+   {
+    "tage": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "von": 12,
+    "bis": 21
+   },
+   {
+    "tage": [
+     5,
+     6
+    ],
+    "von": 12,
+    "bis": 22
+   }
   ]
  },
  "kennzeichnung": {

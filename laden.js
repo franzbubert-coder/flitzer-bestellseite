@@ -51,6 +51,17 @@
     return null;
   }
 
+  /* Liefern ist nicht gleich geoeffnet: ab 12 Uhr, Fr+Sa bis 22.
+     Die Zeiten stehen in der Karte, nicht hier. */
+  function heuteLiefert() {
+    var tage = (K.betrieb && K.betrieb.lieferzeiten_tage) || [];
+    var tag = new Date().getDay();
+    for (var i = 0; i < tage.length; i += 1) {
+      if (tage[i].tage.indexOf(tag) !== -1) { return tage[i]; }
+    }
+    return null;
+  }
+
   function statusSetzen() {
     var knoten = document.getElementById("status");
     if (!knoten) { return; }
@@ -58,7 +69,8 @@
     var std = jetzt.getHours() + jetzt.getMinutes() / 60;
     var heute = heuteGeoeffnet();
     var offen = !!heute && std >= heute.von && std < heute.bis;
-    var liefert = std >= 12 && std < 21;
+    var lief = heuteLiefert();
+    var liefert = !!lief && std >= lief.von && std < lief.bis;
     knoten.setAttribute("data-zustand", offen ? "offen" : "zu");
     var text = knoten.querySelector(".status__text");
     if (offen) {
@@ -900,7 +912,7 @@
     hinweis.className = "hinweis";
     hinweis.textContent = abholung
       ? "Abholung bei uns am Anemonenweg 6, " + K.betrieb.oeffnungszeiten_kurz + "."
-      : "Wir liefern täglich von 12 bis 21 Uhr.";
+      : "Wir liefern So–Do 12–21 Uhr, Fr+Sa 12–22 Uhr.";
     knopf.disabled = false;
     knopf.style.opacity = "1";
     return true;
