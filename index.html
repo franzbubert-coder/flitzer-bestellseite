@@ -22,7 +22,7 @@
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="stylesheet" href="stil.css?v=202612201807">
+<link rel="stylesheet" href="stil.css?v=202612232246">
 
 <script type="application/ld+json">
 {
@@ -330,6 +330,14 @@
       <p class="hinweis" id="kasseHinweis"></p>
       <button class="knopf knopf--haupt knopf--voll" id="bestellAbsenden">Bestellung abschicken</button>
 
+      <!-- Bestätigung, sobald die Bestellung im Laden angekommen ist.
+           Ohne WhatsApp ist das die einzige Rückmeldung, die der Gast
+           bekommt — sie muss darum eindeutig und sichtbar sein. -->
+      <div class="bestaetigt" id="bestaetigtFach" hidden role="status">
+        <p class="bestaetigt__titel">Bestellung ist im Laden angekommen.</p>
+        <p class="kleinzeile" id="bestaetigtText">Sie wird dort ausgedruckt und zubereitet.</p>
+      </div>
+
       <!-- Erscheint erst nach dem Abschicken, wenn PayPal gewählt wurde.
            Ein echter Link statt eines zweiten window.open: ein Klick darf
            nur ein Fenster öffnen, jedes weitere verwirft der Browser. -->
@@ -341,7 +349,10 @@
         <p class="kleinzeile">Der Betrag steht schon drin. Du musst ihn nicht eintippen.</p>
       </div>
 
-      <p class="kleinzeile">Mit dem Abschicken öffnet sich WhatsApp mit deiner fertigen Bestellung. Du musst sie nur noch senden.</p>
+      <!-- Der Text sagt, was tatsächlich passiert. Läuft die Annahmestelle,
+           geht die Bestellung direkt in den Laden; ohne sie bleibt WhatsApp
+           der Weg. laden.js setzt ihn beim Start passend. -->
+      <p class="kleinzeile" id="absendeHinweis">Mit dem Abschicken geht deine Bestellung direkt an den Laden.</p>
     </div>
   </aside>
 </div>
@@ -361,11 +372,11 @@
   </aside>
 </div>
 
-<script src="daten/karte.js?v=202612201807"></script>
+<script src="daten/karte.js?v=202612232246"></script>
 <!-- Straßenverzeichnis für die Lieferzonen. Gebraucht wird es erst in der
      Kasse, darum nach der Karte und ohne Eile. Fehlt es, fragt die Seite
      wie vorher nach dem Stadtteil — kaputt geht nichts. -->
-<script src="daten/strassen.js?v=202612201807"></script>
-<script src="laden.js?v=202612201807"></script>
+<script src="daten/strassen.js?v=202612232246"></script>
+<script src="laden.js?v=202612232246"></script>
 </body>
 </html>

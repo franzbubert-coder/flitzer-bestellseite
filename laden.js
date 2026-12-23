@@ -1050,29 +1050,83 @@
     return basis + "bon.html?druck=1&b=" + nachBase64(JSON.stringify(bonDaten()));
   }
 
-  /* Meldet die Bestellung zusaetzlich an den Laden, damit der Bon dort von
-     allein aus dem Drucker kommt - im Betrieb bleibt keine Zeit, in
-     WhatsApp nachzusehen. Steht in den Daten keine Adresse, passiert hier
-     nichts und die Bestellung laeuft wie bisher ueber WhatsApp.
-     Die Meldung ist bewusst ein Zusatz, kein Ersatz: faellt sie aus,
-     merkt der Gast davon nichts. */
+  /* Meldet die Bestellung an den Laden, damit der Bon dort von allein aus
+     dem Drucker kommt - im Betrieb bleibt keine Zeit, in WhatsApp
+     nachzusehen.
+
+     Diese Stelle ist der Hauptweg, nicht mehr nur ein Zusatz: Coemert hat
+     am 23.12. ausdruecklich gesagt, dass WhatsApp aus der Bestellung
+     herausbleiben soll ("wir wollten ja WhatsApp komplett weglassen").
+     Deshalb wird hier auf die Antwort der Annahmestelle gewartet -
+     sendBeacon gibt keine, und ohne Antwort wuesste niemand, ob die
+     Bestellung angekommen ist.
+
+     Rueckgabe: true, wenn die Annahmestelle die Bestellung bestaetigt hat.
+     Bei false faellt die Bestellseite auf WhatsApp zurueck, damit keine
+     Bestellung verloren geht. */
   function anDenLadenMelden() {
     var ziel = K.bestellserver && K.bestellserver.adresse;
-    if (!ziel) { return; }
+    if (!ziel) { return Promise.resolve(false); }
+
+    var nutzlast;
     try {
-      var nutzlast = JSON.stringify({
-        bon: bonDaten(),
-        text: bestelltextBauen()
-      });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(ziel, new Blob([nutzlast],
-                             { type: "text/plain;charset=UTF-8" }));
-      } else {
-        fetch(ziel, { method: "POST", body: nutzlast, keepalive: true,
-                      headers: { "Content-Type": "text/plain;charset=UTF-8" } })
-          .catch(function () { });
-      }
-    } catch (e) { /* Der Gast soll davon nichts merken. */ }
+      nutzlast = JSON.stringify({ bon: bonDaten(), text: bestelltextBauen() });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+
+    /* Haengt die Annahmestelle, darf der Gast nicht ewig warten. Nach acht
+       Sekunden gilt sie als ausgefallen und WhatsApp uebernimmt. */
+    var abbruch = new AbortController();
+    var uhr = setTimeout(function () { abbruch.abort(); }, 8000);
+
+    return fetch(ziel, {
+      method: "POST",
+      body: nutzlast,
+      signal: abbruch.signal,
+      headers: { "Content-Type": "text/plain;charset=UTF-8" }
+    })
+      .then(function (a) { return a.ok ? a.json() : null; })
+      .then(function (d) { return !!(d && d.ok); })
+      .catch(function () { return false; })
+      .then(function (erfolg) { clearTimeout(uhr); return erfolg; });
+  }
+
+  /* Faellt die Annahmestelle aus, geht die Bestellung weiter ueber
+     WhatsApp. Das ist die Rueckfallebene, nicht der Normalfall. */
+  function ueberWhatsappSenden(text) {
+    var ziel = "https://wa.me/" + K.betrieb.whatsapp
+             + "?text=" + encodeURIComponent(text);
+    window.open(ziel, "_blank", "noopener");
+  }
+
+  function annahmestelleAktiv() {
+    return !!(K.bestellserver && K.bestellserver.adresse);
+  }
+
+  /* Ohne WhatsApp sieht der Gast sonst gar nichts - das Fenster, das sich
+     frueher oeffnete, war seine einzige Bestaetigung. */
+  function bestaetigungZeigen() {
+    var fach = document.getElementById("bestaetigtFach");
+    var text = document.getElementById("bestaetigtText");
+    if (text) {
+      text.textContent = istAbholung()
+        ? "Sie wird ausgedruckt und zur Abholung vorbereitet."
+        : "Sie wird ausgedruckt und auf den Weg gebracht.";
+    }
+    if (fach) {
+      fach.hidden = false;
+      fach.scrollIntoView({ block: "nearest" });
+    }
+    var h = document.getElementById("kasseHinweis");
+    if (h) { h.textContent = ""; h.className = "hinweis"; }
+  }
+
+  function hinweisSetzen(satz) {
+    var h = document.getElementById("kasseHinweis");
+    if (!h) { return; }
+    h.className = "hinweis hinweis--warn";
+    h.textContent = satz;
   }
 
   /* Zahlung per PayPal.
@@ -1177,19 +1231,47 @@
       if (!kasseRechnen()) { return; }
       var text = bestelltextBauen();
       datenMerken();
-      anDenLadenMelden();
-      var ziel = "https://wa.me/" + K.betrieb.whatsapp
-               + "?text=" + encodeURIComponent(text);
-      window.open(ziel, "_blank", "noopener");
 
       /* PayPal erst nach der Bestellung. Andersherum landet die
          Bestellung nie im Laden, wenn der Gast im PayPal-Fenster
          abbricht - und der Laden wuesste von nichts. */
-      if (zahlungAktiv() && paypalGewaehlt()) {
+      var knopf = this;
+      var summeZeigen = function () {
+        if (!(zahlungAktiv() && paypalGewaehlt())) { return; }
         var summe = korb.reduce(function (s, z) { return s + z.einzel * z.menge; }, 0);
         var zn = istAbholung() ? null : K.lieferzonen[zoneIndex];
         paypalKnopfZeigen(summe + (zn ? zn.liefergebuehr : 0));
+      };
+
+      /* Ohne Annahmestelle bleibt es beim alten Weg. Das Fenster muss
+         dann direkt im Klick geoeffnet werden - nach einem await wuerde
+         der Browser es als ungefragtes Pop-up verwerfen. */
+      if (!annahmestelleAktiv()) {
+        ueberWhatsappSenden(text);
+        summeZeigen();
+        return;
       }
+
+      knopf.disabled = true;
+      var altText = knopf.textContent;
+      knopf.textContent = "Wird gesendet …";
+
+      anDenLadenMelden().then(function (angekommen) {
+        knopf.disabled = false;
+        knopf.textContent = altText;
+
+        if (angekommen) {
+          bestaetigungZeigen();
+        } else {
+          /* Die Annahmestelle antwortet nicht. Die Bestellung darf jetzt
+             nicht still verschwinden - also doch ueber WhatsApp, und der
+             Gast erfaehrt auch, warum. */
+          hinweisSetzen("Die Bestellung konnte nicht direkt übermittelt "
+                      + "werden. Sie wird jetzt über WhatsApp gesendet.");
+          ueberWhatsappSenden(text);
+        }
+        summeZeigen();
+      });
     });
 
     /* Die Auswahl erscheint nur, wenn es wirklich etwas auszuwaehlen
@@ -1203,6 +1285,15 @@
       Array.prototype.forEach.call(
         document.querySelectorAll('input[name="zahlart"]'),
         function (r) { r.addEventListener("change", kasseRechnen); });
+    }
+
+    /* Der Hinweis unter dem Knopf muss die Wahrheit sagen. Steht die
+       Annahmestelle noch nicht, laeuft die Bestellung weiter ueber
+       WhatsApp - dann darf dort nichts anderes behauptet werden. */
+    var ah = document.getElementById("absendeHinweis");
+    if (ah && !annahmestelleAktiv()) {
+      ah.textContent = "Mit dem Abschicken öffnet sich WhatsApp mit deiner "
+                     + "fertigen Bestellung. Du musst sie nur noch senden.";
     }
   }
 

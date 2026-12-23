@@ -708,6 +708,25 @@ a { color: var(--flamme); }
 .paypalfach[hidden] { display: none; }
 .paypalfach .knopf { text-decoration: none; }
 
+/* Bestätigung nach dem Abschicken. Seit 23.12. läuft die Bestellung nicht
+   mehr über WhatsApp — das Fenster, das sich früher öffnete, war bis dahin
+   die einzige Rückmeldung an den Gast. Die ersetzt dieser Kasten. */
+.bestaetigt {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: rgba(46, 160, 67, .14);
+  border: 1px solid rgba(46, 160, 67, .55);
+  border-radius: 12px;
+}
+.bestaetigt[hidden] { display: none; }
+.bestaetigt__titel {
+  margin: 0 0 2px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.bestaetigt .kleinzeile { margin: 0; }
+
 /* Liefern / Abholen direkt im Warenkorb (Cömerts Wunsch 08.12.) */
 .korbart {
   display: grid;
