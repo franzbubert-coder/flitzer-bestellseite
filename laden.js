@@ -1100,11 +1100,35 @@
     var g = document.querySelector('input[name="zahlart"]:checked');
     return !!(g && g.value === "paypal");
   }
-  function paypalOeffnen(betrag) {
-    if (!zahlungAktiv()) { return; }
+  /* Die fertige PayPal-Adresse mit Betrag UND Waehrung. Ohne das
+     angehaengte EUR raet PayPal.Me die Waehrung aus dem Besucherland -
+     ein Gast mit anderer Spracheinstellung bekommt dann einen Betrag
+     in Fremdwaehrung vorgeschlagen. */
+  function paypalAdresse(betrag) {
     var kennung = String(K.zahlung.paypal_id).replace(/^.*paypal\.me\//i, "");
-    window.open("https://www.paypal.com/paypalme/" + encodeURIComponent(kennung)
-                + "/" + betrag.toFixed(2), "_blank", "noopener");
+    return "https://www.paypal.com/paypalme/" + encodeURIComponent(kennung)
+           + "/" + betrag.toFixed(2) + "EUR";
+  }
+
+  /* PayPal wird NICHT per window.open geoeffnet.
+
+     Ein Klick darf genau EIN Fenster oeffnen. Das erste geht an WhatsApp
+     mit der Bestellung, das zweite verwirft der Browser stillschweigend -
+     ohne Fehlermeldung. Real passiert am 20.12.2026: Der Gast landete nie
+     bei PayPal, musste den Laden dort von Hand suchen und den Betrag
+     selbst eintippen.
+
+     Stattdessen erscheint hier ein sichtbarer Knopf. Sein Antippen ist ein
+     echter Nutzerklick und wird nie geblockt. */
+  function paypalKnopfZeigen(betrag) {
+    var fach = document.getElementById("paypalFach");
+    var knopf = document.getElementById("paypalKnopf");
+    var summe = document.getElementById("paypalSumme");
+    if (!fach || !knopf) { return; }
+    knopf.href = paypalAdresse(betrag);
+    if (summe) { summe.textContent = euro(betrag); }
+    fach.hidden = false;
+    knopf.focus();
   }
 
   function kasseVerdrahten() {
@@ -1158,13 +1182,13 @@
                + "?text=" + encodeURIComponent(text);
       window.open(ziel, "_blank", "noopener");
 
-      /* PayPal erst nach der Bestellung oeffnen. Andersherum landet die
+      /* PayPal erst nach der Bestellung. Andersherum landet die
          Bestellung nie im Laden, wenn der Gast im PayPal-Fenster
          abbricht - und der Laden wuesste von nichts. */
       if (zahlungAktiv() && paypalGewaehlt()) {
         var summe = korb.reduce(function (s, z) { return s + z.einzel * z.menge; }, 0);
         var zn = istAbholung() ? null : K.lieferzonen[zoneIndex];
-        paypalOeffnen(summe + (zn ? zn.liefergebuehr : 0));
+        paypalKnopfZeigen(summe + (zn ? zn.liefergebuehr : 0));
       }
     });
 
@@ -1174,8 +1198,8 @@
       document.getElementById("zahlartGruppe").hidden = false;
       document.getElementById("zahlhinweis").innerHTML =
         "<strong>Du kannst vor Ort oder mit PayPal bezahlen.</strong>"
-        + "<span>Bei PayPal öffnet sich nach dem Abschicken das "
-        + "PayPal-Fenster mit dem fertigen Betrag.</span>";
+        + "<span>Bei PayPal erscheint nach dem Abschicken ein Knopf mit "
+        + "dem fertigen Betrag. Ein Tippen darauf, fertig.</span>";
       Array.prototype.forEach.call(
         document.querySelectorAll('input[name="zahlart"]'),
         function (r) { r.addEventListener("change", kasseRechnen); });
@@ -1255,6 +1279,12 @@
   function fensterZu(id) {
     document.getElementById(id).hidden = true;
     document.body.style.overflow = "";
+    /* Beim Schliessen der Kasse den Bezahlknopf der vorigen Bestellung
+       wegnehmen, sonst steht bei der naechsten noch der alte Betrag da. */
+    if (id === "kasse") {
+      var fach = document.getElementById("paypalFach");
+      if (fach) { fach.hidden = true; }
+    }
   }
 
   /* ------------------------------------------------- Start */

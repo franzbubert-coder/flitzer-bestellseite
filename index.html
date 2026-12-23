@@ -22,7 +22,7 @@
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="stylesheet" href="stil.css?v=202612161714">
+<link rel="stylesheet" href="stil.css?v=202612201807">
 
 <script type="application/ld+json">
 {
@@ -329,6 +329,18 @@
       </dl>
       <p class="hinweis" id="kasseHinweis"></p>
       <button class="knopf knopf--haupt knopf--voll" id="bestellAbsenden">Bestellung abschicken</button>
+
+      <!-- Erscheint erst nach dem Abschicken, wenn PayPal gewählt wurde.
+           Ein echter Link statt eines zweiten window.open: ein Klick darf
+           nur ein Fenster öffnen, jedes weitere verwirft der Browser. -->
+      <div class="paypalfach" id="paypalFach" hidden>
+        <a class="knopf knopf--haupt knopf--voll" id="paypalKnopf"
+           href="#" target="_blank" rel="noopener">
+          Jetzt <span id="paypalSumme">0,00 €</span> mit PayPal bezahlen
+        </a>
+        <p class="kleinzeile">Der Betrag steht schon drin. Du musst ihn nicht eintippen.</p>
+      </div>
+
       <p class="kleinzeile">Mit dem Abschicken öffnet sich WhatsApp mit deiner fertigen Bestellung. Du musst sie nur noch senden.</p>
     </div>
   </aside>
@@ -349,11 +361,11 @@
   </aside>
 </div>
 
-<script src="daten/karte.js?v=202612161714"></script>
+<script src="daten/karte.js?v=202612201807"></script>
 <!-- Straßenverzeichnis für die Lieferzonen. Gebraucht wird es erst in der
      Kasse, darum nach der Karte und ohne Eile. Fehlt es, fragt die Seite
      wie vorher nach dem Stadtteil — kaputt geht nichts. -->
-<script src="daten/strassen.js?v=202612161714"></script>
-<script src="laden.js?v=202612161714"></script>
+<script src="daten/strassen.js?v=202612201807"></script>
+<script src="laden.js?v=202612201807"></script>
 </body>
 </html>

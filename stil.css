@@ -697,6 +697,17 @@ a { color: var(--flamme); }
   margin: 9px 0 0;
 }
 
+/* Bezahlknopf, der erst nach dem Abschicken erscheint. Der Gast hat
+   gerade WhatsApp im Vordergrund gehabt und kommt zurueck - der Knopf
+   muss sofort ins Auge fallen. */
+.paypalfach {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+.paypalfach[hidden] { display: none; }
+.paypalfach .knopf { text-decoration: none; }
+
 /* Liefern / Abholen direkt im Warenkorb (Cömerts Wunsch 08.12.) */
 .korbart {
   display: grid;
